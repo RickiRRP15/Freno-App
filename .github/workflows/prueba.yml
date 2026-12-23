@@ -33,10 +33,10 @@ jobs:
       - name: Usar la app y tomar capturas
         run: |
           export PRUEBAS="-only-testing:FrenoPruebas/RecorridoCompleto/testFrenarDesdeOtraApp -only-testing:FrenoPruebas/RecorridoCompleto/testGaleriaDeWidgets -only-testing:FrenoPruebas/RecorridoCompleto/testHabitos"
-          bash herramientas/capturas.sh; E=$?
+          E=0; bash herramientas/capturas.sh || E=$?
           U=$(xcrun simctl list devices | grep Freno15Pro | grep -oE '[0-9A-F-]{36}' | head -1)
-          xcrun simctl spawn "$U" log show --last 14m --info --predicate '(process == "SpringBoard" OR process CONTAINS[c] "shortcut" OR process CONTAINS "siriactionsd" OR process CONTAINS "BackgroundShortcutRunner" OR process CONTAINS "liveactivitiesd") AND (eventMessage CONTAINS[c] "aperture" OR eventMessage CONTAINS[c] "freno" OR eventMessage CONTAINS[c] "activity")' --style compact > capturas/sistema.log 2>&1
-          wc capturas/sistema.log; gzip -9 capturas/sistema.log; ls -la capturas/sistema.log.gz
+          xcrun simctl spawn "$U" log show --last 12m --info --predicate '(process == "SpringBoard" OR process CONTAINS[c] "shortcut" OR process CONTAINS "siriactionsd" OR process CONTAINS "BackgroundShortcutRunner" OR process CONTAINS "liveactivitiesd") AND (eventMessage CONTAINS[c] "aperture" OR eventMessage CONTAINS[c] "freno" OR eventMessage CONTAINS[c] "activity")' --style compact > capturas/sistema.log 2>&1
+          wc capturas/sistema.log || true; gzip -9 capturas/sistema.log; ls -la capturas/sistema.log.gz
           exit $E
 
       - name: Subir capturas a la rama «capturas»

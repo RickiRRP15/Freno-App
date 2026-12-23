@@ -610,7 +610,9 @@ struct WidgetHabitos: View {
             Label(resumen.habitos.isEmpty ? "Crea tus hábitos en Freno" : "Hoy no te toca ninguno", systemImage: "checkmark.circle")
                 .font(Tema.texto(.subheadline, .semibold))
         } else {
-            VStack(alignment: .leading, spacing: tamano == .grande ? 14 : 8) {
+            // Con pocos hábitos el widget grande agranda las filas y las reparte, para no dejar un hueco abajo.
+            let holgado = tamano == .grande && tocan.count <= 4
+            VStack(alignment: .leading, spacing: holgado ? 0 : (tamano == .grande ? 14 : 8)) {
                 if tamano == .grande {
                     HStack {
                         Text(completo ? "Día completo" : "Hábitos de hoy").font(Tema.texto(.headline, .bold))
@@ -619,11 +621,12 @@ struct WidgetHabitos: View {
                     }
                 }
                 ForEach(ordenados.prefix(maximo)) { h in
-                    VStack(spacing: 6) {
+                    if holgado { Spacer(minLength: 6) }
+                    VStack(spacing: holgado ? 10 : 6) {
                         HStack(spacing: 10) {
-                            Image(systemName: h.icono).font(.system(size: 16, weight: .bold)).foregroundStyle(tinte(h)).frame(width: 24)
+                            Image(systemName: h.icono).font(.system(size: holgado ? 20 : 16, weight: .bold)).foregroundStyle(tinte(h)).frame(width: holgado ? 30 : 24)
                             Text(h.unidad.isEmpty ? h.nombre : "\(h.nombre) \(h.meta) \(h.unidad)")
-                                .font(Tema.texto(.subheadline, .semibold))
+                                .font(Tema.texto(holgado ? .headline : .subheadline, .semibold))
                                 .foregroundStyle(h.hecho ? Tema.texto2 : .white)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.75)
@@ -633,27 +636,27 @@ struct WidgetHabitos: View {
                                 Text("\(h.racha)").font(Tema.texto(.footnote, .bold)).monospacedDigit()
                             }
                             .foregroundStyle(h.racha > 0 ? Tema.acento : Color.white.opacity(0.3))
-                            boton(h, lado: 34, icono: false)
+                            boton(h, lado: holgado ? 42 : 34, icono: false)
                         }
-                        if rayitas { rayas(h) }
+                        if rayitas { rayas(h, alto: holgado ? 14 : 10) }
                     }
                 }
-                if tamano == .grande { Spacer(minLength: 0) }
+                if tamano == .grande, !holgado { Spacer(minLength: 0) }
             }
             .frame(maxHeight: .infinity)
         }
     }
 
-    private func rayas(_ h: ResumenFreno.Habito) -> some View {
+    private func rayas(_ h: ResumenFreno.Habito, alto: CGFloat) -> some View {
         HStack(spacing: 4) {
             ForEach(Array(h.ultimos.enumerated()), id: \.offset) { _, e in
                 Capsule()
                     .fill(e == .hecho ? tinte(h) : Color.white.opacity(e == .falta ? 0.18 : 0.08))
-                    .frame(height: e == .noToca ? 4 : 10)
+                    .frame(height: e == .noToca ? 4 : alto)
                     .frame(maxWidth: .infinity)
             }
         }
-        .frame(height: 10)
+        .frame(height: alto)
     }
 
     private func boton(_ h: ResumenFreno.Habito, lado: CGFloat, icono: Bool) -> some View {

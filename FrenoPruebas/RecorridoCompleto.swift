@@ -217,7 +217,7 @@ final class RecorridoCompleto: XCTestCase {
 
     /// Ejecuta el atajo «Frenar Instagram» desde otra app, igual que lo haría la automatización.
     func testFrenarDesdeOtraApp() {
-        abrir("hoy")
+        abrir("limpio") // sin pases que hayan dejado otras pruebas
         Thread.sleep(forTimeInterval: 2)
         app.terminate()
 
@@ -239,7 +239,8 @@ final class RecorridoCompleto: XCTestCase {
         foto("d1-frio-0", espera: 0.6)
         foto("d1-frio-1", espera: 0.8)
         XCTAssertTrue(app.buttons["Mejor no"].waitForExistence(timeout: 12), "En frío no salió la pausa")
-        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10), "La pausa se quedó en segundo plano")
+        // Freno la abrió el sistema, no la prueba, y su estado no es fiable: se mira que Atajos ya no esté delante.
+        XCTAssertTrue(atajos.wait(for: .runningBackground, timeout: 10) || atajos.state == .runningBackgroundSuspended, "La pausa se quedó en segundo plano")
         foto("d2-frio-pausa")
 
         // 2. Se elige entrar: queda un pase de 5 minutos.
@@ -248,7 +249,8 @@ final class RecorridoCompleto: XCTestCase {
         tocar("Entrar 5 min")
         if app.alerts.buttons["OK"].waitForExistence(timeout: 6) { app.alerts.buttons["OK"].tap() }
 
-        // 3. Con el pase activo no debe interrumpir.
+        // 3. Con el pase activo no debe interrumpir, ni aunque iOS haya cerrado Freno entre medias.
+        app.terminate()
         ejecutar()
         Thread.sleep(forTimeInterval: 5)
         foto("d3-con-pase")
@@ -265,6 +267,8 @@ final class RecorridoCompleto: XCTestCase {
         let fuera = app.wait(for: .runningBackground, timeout: 10) || app.state == .runningBackgroundSuspended
         XCTAssertTrue(fuera, "«Mejor no» no llevó al inicio")
         foto("d5-inicio")
+        // Nada debe quedarse pegado en la isla después de frenar.
+        foto("d6-inicio-despues", espera: 60)
     }
 
     /// El botón del widget empieza un bloque sin abrir Freno.

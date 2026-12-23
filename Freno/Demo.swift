@@ -34,6 +34,7 @@ enum Demo {
 
         let router = Router.shared
         switch pantalla {
+        case "limpio": Store.shared.guardarParaPruebas()
         case "progreso": router.pestana = .progreso
         case "apps": router.irAApps()
         case "habitos": router.pestana = .habitos

@@ -22,9 +22,13 @@ xcrun simctl launch "$UDID" com.apple.Preferences > /dev/null; sleep 125
 xcrun simctl io "$UDID" screenshot capturas/isla-vencida.png 2>/dev/null
 xcrun simctl uninstall "$UDID" $ID
 
+# La primera vez Atajos tarda mucho en abrir: se abre antes para que no cuente como fallo.
+xcrun simctl launch "$UDID" com.apple.shortcuts > /dev/null; sleep 45
+xcrun simctl terminate "$UDID" com.apple.shortcuts || true
+
 # Prueba de uso completa.
 xcodebuild -project Freno.xcodeproj -scheme Freno -destination "id=$UDID" -derivedDataPath build \
-  ARCHS=arm64 test-without-building > capturas/pruebas-completo.txt 2>&1
+  ARCHS=arm64 ${PRUEBAS:-} test-without-building > capturas/pruebas-completo.txt 2>&1
 ESTADO=$?
 grep -E "Test Case.*(passed|failed)|error:|\*\* TEST" capturas/pruebas-completo.txt | sort -u | tee capturas/pruebas.txt
 rm capturas/pruebas-completo.txt

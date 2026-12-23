@@ -56,7 +56,8 @@ jobs:
             --notes "Compilación ${{ github.run_number }}. Descarga Freno.ipa e instálalo con AltStore."
 
   capturas:
-    name: Capturas en el simulador
+    name: Pruebas y capturas en el simulador
+    needs: compilar
     runs-on: macos-26
     timeout-minutes: 45
     steps:
@@ -69,12 +70,12 @@ jobs:
           set +e
           xcodebuild -project Freno.xcodeproj -scheme Freno -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
-            ARCHS=arm64 CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="-" build > sim.log 2>&1
+            ARCHS=arm64 CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="-" build-for-testing > sim.log 2>&1
           ESTADO=$?
           grep -E "\.swift:[0-9]+:[0-9]+: error|^error:|\*\* BUILD" sim.log | sort -u
           exit $ESTADO
 
-      - name: Tomar capturas
+      - name: Usar la app y tomar capturas
         run: bash herramientas/capturas.sh
 
       - name: Subir capturas a la rama «capturas»

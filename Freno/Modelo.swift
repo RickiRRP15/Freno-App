@@ -322,8 +322,8 @@ struct PlanPausa: Equatable {
         let menu = modo == .normal ? [2, 5, 10, 15, 30, 45, 60] : [1, 2, 3, 5, 10, 15]
         var opciones = menu.filter { $0 <= tope }
         if opciones.isEmpty { opciones = [1] }
-        // Cuatro botones caben bien en la pantalla: el más corto y los tres más largos permitidos.
-        if opciones.count > 4 { opciones = [opciones[0]] + opciones.suffix(3) }
+        // Cuatro botones caben bien en la pantalla: los dos más cortos y los dos más largos.
+        if opciones.count > 4 { opciones = Array(opciones.prefix(2) + opciones.suffix(2)) }
         return PlanPausa(modo: modo, espera: espera, opciones: opciones)
     }
 }

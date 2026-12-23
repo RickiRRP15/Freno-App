@@ -87,6 +87,20 @@ targets:
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) FRENO_ISLA"
         SKIP_INSTALL: "YES"
 
+  FrenoPruebas:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: FrenoPruebas
+    dependencies:
+      - target: Freno
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.rickyricardo.freno.pruebas
+        GENERATE_INFOPLIST_FILE: "YES"
+        TEST_TARGET_NAME: Freno
+
 schemes:
   Freno:
     build:
@@ -94,5 +108,9 @@ schemes:
         Freno: all
     run:
       config: Debug
+    test:
+      config: Debug
+      targets:
+        - FrenoPruebas
     archive:
       config: Release

@@ -52,11 +52,15 @@ struct ProgresoView: View {
                     .foregroundStyle(Tema.texto2)
                     .padding(.top, 4)
             }
-            HStack(spacing: 12) {
-                Dato(valor: "\(total.totalFrenos)", titulo: "frenos", color: Tema.exito)
-                Dato(valor: "\(total.totalAperturas)", titulo: "aperturas", color: Tema.acento)
-                Dato(valor: formatoMinutos(total.totalMinutos), titulo: "en apps")
-                Dato(valor: formatoMinutos(total.minutosEnfoque), titulo: "enfocado")
+            Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 14) {
+                GridRow {
+                    Dato(valor: "\(total.totalFrenos)", titulo: "frenos", color: Tema.exito)
+                    Dato(valor: "\(total.totalAperturas)", titulo: "aperturas", color: Tema.acento)
+                }
+                GridRow {
+                    Dato(valor: formatoMinutos(total.totalMinutos), titulo: "en apps frenadas")
+                    Dato(valor: formatoMinutos(total.minutosEnfoque), titulo: "enfocado")
+                }
             }
         }
         .padding(.top, 4)

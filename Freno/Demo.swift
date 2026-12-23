@@ -12,7 +12,7 @@ enum Demo {
 
     static var fasePausa: PausaView.Fase? {
         switch pantalla {
-        case "elegir", "excusa": return .eligiendo
+        case "elegir": return .eligiendo
         case "frenado": return .frenado
         default: return nil
         }
@@ -22,21 +22,25 @@ enum Demo {
         guard let pantalla else { return }
         let d = UserDefaults.standard
         d.set(pantalla == "tutorial" ? "" : Ajustes.versionApp, forKey: K.tutorialVisto)
-        d.set(24, forKey: K.nocheInicio)
-        d.set(24, forKey: K.nocheFin)
+        d.set(22, forKey: K.nocheInicio)
+        d.set(6, forKey: K.nocheFin)
+        d.set(false, forKey: K.nocheActiva)
+        d.set("", forKey: K.salidasConectadas)
+        d.set(pantalla == "limite" ? 2 : 10, forKey: K.limite(.instagram))
         d.set(pantalla == "nuevo" ? "" : "instagram,tiktok,youtube", forKey: K.appsActivas)
         Store.shared.aplicar(pantalla == "nuevo" ? DatosGuardados(primerDia: Store.clave(Date())) : datos())
 
         let router = Router.shared
         switch pantalla {
-        case "progreso", "progreso2": router.pestana = .progreso
+        case "progreso": router.pestana = .progreso
         case "apps": router.pestana = .apps
         case "ajustes": router.pestana = .ajustes
-        case "pausa", "elegir", "frenado": router.prepararPausa(.instagram)
+        case "pausa", "elegir", "frenado", "limite": router.prepararPausa(.instagram)
         case "enfoque":
             Store.shared.iniciarEnfoque(minutos: 25)
             router.prepararPausa(.tiktok)
         case "isla": Store.shared.abrir(.instagram, minutos: 10, exceso: false, motivo: nil)
+        case "vencido": Store.shared.abrir(.instagram, minutos: 1, exceso: false, motivo: nil)
         case "recorrido": router.pasoRecorrido = 0
         case "recorrido2":
             router.pasoRecorrido = 3

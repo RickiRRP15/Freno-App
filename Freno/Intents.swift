@@ -30,6 +30,11 @@ struct FrenarAppIntent: AppIntent {
     }
 }
 
+private actor PeticionFrente {
+    private(set) var resultado: Bool?
+    func terminar(_ bien: Bool) { resultado = bien }
+}
+
 extension AppIntent {
     /// Deja pasar la app si tiene un pase vigente; si no, trae Freno al frente con la pausa.
     func detener(_ objetivo: AppObjetivo) async {
@@ -44,20 +49,45 @@ extension AppIntent {
         await MainActor.run { Router.shared.prepararPausa(objetivo) }
 
         if systemContext.currentMode.canContinueInForeground {
-            do {
-                try await continueInForeground(alwaysConfirm: false)
-            } catch {
-                // iOS no dejó traer Freno al frente. Si de verdad se quedó atrás, no dejamos
-                // una pausa vieja esperando para cuando abras Freno más tarde.
-                try? await Task.sleep(for: .milliseconds(600))
-                let atras = await MainActor.run { UIApplication.shared.applicationState == .background }
-                if atras {
-                    await MainActor.run { Router.shared.descartarPausa() }
-                    return
-                }
+            guard await traerAlFrente() else {
+                // iOS no dejó traer Freno al frente: no dejamos una pausa vieja
+                // esperando para cuando abras Freno más tarde.
+                await MainActor.run { Router.shared.descartarPausa() }
+                return
             }
         }
         await MainActor.run { Router.shared.confirmarPausa(objetivo) }
+    }
+
+    /// Trae Freno al frente y vuelve en cuanto está en pantalla.
+    /// Con la app recién abierta, `continueInForeground` puede tardar 15 segundos de más en volver;
+    /// si en ese rato tocas «Mejor no», Atajos se quedaría esperando una respuesta.
+    private func traerAlFrente() async -> Bool {
+        let peticion = PeticionFrente()
+        Task {
+            do {
+                try await continueInForeground(alwaysConfirm: false)
+                await peticion.terminar(true)
+            } catch {
+                await peticion.terminar(false)
+            }
+        }
+        var activa = 0
+        for _ in 0..<200 {
+            let resultado = await peticion.resultado
+            if resultado == true { return true }
+            let estado = await MainActor.run { UIApplication.shared.applicationState }
+            activa = estado == .active ? activa + 1 : 0
+            // Medio segundo seguido en pantalla: ya llegó, aunque iOS no lo haya confirmado.
+            if activa >= 5 { return true }
+            if resultado == false {
+                // Dijo que no; se da un margen por si aun así Freno está entrando.
+                try? await Task.sleep(for: .milliseconds(600))
+                return await MainActor.run { UIApplication.shared.applicationState != .background }
+            }
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+        return await MainActor.run { UIApplication.shared.applicationState != .background }
     }
 }
 

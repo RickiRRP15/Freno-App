@@ -239,7 +239,7 @@ final class RecorridoCompleto: XCTestCase {
         foto("d1-frio-0", espera: 0.6)
         foto("d1-frio-1", espera: 0.8)
         XCTAssertTrue(app.buttons["Mejor no"].waitForExistence(timeout: 12), "En frío no salió la pausa")
-        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10), "La pausa se quedó en segundo plano")
+        XCTAssertFalse(atajos.buttons["Library"].firstMatch.isHittable, "La pausa se quedó en segundo plano")
         foto("d2-frio-pausa")
 
         // 2. Se elige entrar: queda un pase de 5 minutos.
@@ -248,7 +248,8 @@ final class RecorridoCompleto: XCTestCase {
         tocar("Entrar 5 min")
         if app.alerts.buttons["OK"].waitForExistence(timeout: 6) { app.alerts.buttons["OK"].tap() }
 
-        // 3. Con el pase activo no debe interrumpir.
+        // 3. Con el pase activo no debe interrumpir, ni aunque iOS haya cerrado Freno entre medias.
+        app.terminate()
         ejecutar()
         Thread.sleep(forTimeInterval: 5)
         foto("d3-con-pase")

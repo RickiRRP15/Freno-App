@@ -1,0 +1,5 @@
+{
+  "servers": [
+    { "name": "iloader", "address": "https://ani.iloader.app" }
+  ]
+}

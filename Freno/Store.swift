@@ -403,6 +403,11 @@ final class Store {
         mejorRacha = g.mejorRacha ?? 0
     }
 
+    #if DEBUG
+    /// Deja en disco los datos de prueba, sin pases que hayan quedado de otra prueba.
+    func guardarParaPruebas() { guardar() }
+    #endif
+
     private func guardar() {
         // Conserva solo los últimos 400 días.
         if dias.count > 400 {

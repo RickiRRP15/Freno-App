@@ -217,7 +217,7 @@ final class RecorridoCompleto: XCTestCase {
 
     /// Ejecuta el atajo «Frenar Instagram» desde otra app, igual que lo haría la automatización.
     func testFrenarDesdeOtraApp() {
-        abrir("hoy")
+        abrir("limpio") // sin pases que hayan dejado otras pruebas
         Thread.sleep(forTimeInterval: 2)
         app.terminate()
 
@@ -265,6 +265,8 @@ final class RecorridoCompleto: XCTestCase {
         let fuera = app.wait(for: .runningBackground, timeout: 10) || app.state == .runningBackgroundSuspended
         XCTAssertTrue(fuera, "«Mejor no» no llevó al inicio")
         foto("d5-inicio")
+        // Nada debe quedarse pegado en la isla después de frenar.
+        foto("d6-inicio-despues", espera: 60)
     }
 
     /// El botón del widget empieza un bloque sin abrir Freno.

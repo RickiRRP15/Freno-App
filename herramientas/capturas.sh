@@ -24,7 +24,7 @@ xcrun simctl uninstall "$UDID" $ID
 
 # Prueba de uso completa.
 xcodebuild -project Freno.xcodeproj -scheme Freno -destination "id=$UDID" -derivedDataPath build \
-  ARCHS=arm64 test-without-building > capturas/pruebas-completo.txt 2>&1
+  ARCHS=arm64 ${PRUEBAS:-} test-without-building > capturas/pruebas-completo.txt 2>&1
 ESTADO=$?
 grep -E "Test Case.*(passed|failed)|error:|\*\* TEST" capturas/pruebas-completo.txt | sort -u | tee capturas/pruebas.txt
 rm capturas/pruebas-completo.txt

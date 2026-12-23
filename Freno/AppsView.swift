@@ -161,7 +161,7 @@ struct BotonAtajos: View {
         Button {
             if let url = URL(string: "shortcuts://") { UIApplication.shared.open(url) }
         } label: {
-            Label("Abrir Atajos", systemImage: "arrow.up.forward.app")
+            Label(Ajustes.iphoneEnEspanol ? "Abrir Atajos" : "Abrir Shortcuts", systemImage: "arrow.up.forward.app")
         }
     }
 }
@@ -240,7 +240,7 @@ struct GuiaAtajosView: View {
                 Button {
                     if let url = URL(string: "shortcuts://") { UIApplication.shared.open(url) }
                 } label: {
-                    Label("Abrir Atajos", systemImage: "arrow.up.forward.app")
+                    Label(Ajustes.iphoneEnEspanol ? "Abrir Atajos" : "Abrir Shortcuts", systemImage: "arrow.up.forward.app")
                 }
                 .buttonStyle(EstiloBotonLleno(color: Tema.acento))
             }

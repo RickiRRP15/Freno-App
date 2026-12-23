@@ -74,6 +74,14 @@ struct RootView: View {
                 .zIndex(2)
             }
 
+            if router.mostrarRespiracion && router.pausa == nil {
+                RespiracionView(empezarDespues: Ajustes.respirarAntes && store.bloque == nil) {
+                    withAnimation(.easeInOut(duration: 0.3)) { router.mostrarRespiracion = false }
+                }
+                .transition(.opacity)
+                .zIndex(2)
+            }
+
             // La pausa siempre va por encima de todo.
             if let solicitud = router.pausa {
                 PausaView(solicitud: solicitud) {
@@ -87,6 +95,7 @@ struct RootView: View {
             }
         }
         .onChange(of: scenePhase, initial: true) { _, fase in
+            if fase == .background { store.publicar() }
             guard fase == .active else { return }
             store.refrescar()
             if tutorialVisto != Ajustes.versionApp && router.pausa == nil && router.pasoRecorrido == nil {
@@ -109,7 +118,7 @@ struct RootView: View {
         Task { await Notificaciones.pedirPermiso() }
     }
 
-    /// freno://pausa?app=instagram  ·  freno://prueba?app=instagram
+    /// freno://pausa?app=instagram, freno://prueba?app=instagram, y las pestañas: freno://enfoque
     private func abrirEnlace(_ url: URL) {
         guard url.scheme == "freno" else { return }
         let componentes = URLComponents(url: url, resolvingAgainstBaseURL: false)
@@ -122,6 +131,10 @@ struct RootView: View {
             router.confirmarPausa(app)
         case "prueba":
             router.probarPausa(app)
+        case "hoy": router.pestana = .hoy
+        case "enfoque": router.pestana = .enfoque
+        case "progreso": router.pestana = .progreso
+        case "apps": router.pestana = .apps
         default:
             break
         }
@@ -134,6 +147,7 @@ private struct Pestanas: View {
     var body: some View {
         TabView(selection: $router.pestana) {
             Tab("Hoy", systemImage: "hand.raised.fill", value: Pestana.hoy) { HoyView() }
+            Tab("Enfoque", systemImage: "scope", value: Pestana.enfoque) { EnfoqueView() }
             Tab("Progreso", systemImage: "chart.bar.fill", value: Pestana.progreso) { ProgresoView() }
             Tab("Apps", systemImage: "square.grid.2x2.fill", value: Pestana.apps) { AppsView() }
             Tab("Ajustes", systemImage: "gearshape.fill", value: Pestana.ajustes) { AjustesView() }

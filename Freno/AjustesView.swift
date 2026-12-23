@@ -31,6 +31,15 @@ struct AjustesView: View {
                 }
                 .listRowBackground(Tema.tarjeta)
 
+                Section {
+                    NavigationLink {
+                        GaleriaWidgets()
+                    } label: {
+                        Label("Widgets", systemImage: "widget.small")
+                    }
+                }
+                .listRowBackground(Tema.tarjeta)
+
                 pausa
                 noche
                 enVezDeEso

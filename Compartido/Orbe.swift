@@ -9,19 +9,28 @@ struct Orbe: View {
     /// Cuánto se deforma el borde: 0 es un círculo casi perfecto.
     var inquietud: Double = 0.5
     var tamano: CGFloat = 240
+    /// Los widgets no pueden animar: usan un instante fijo.
+    var quieto = false
 
     @Environment(\.accessibilityReduceMotion) private var menosMovimiento
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: nil, paused: menosMovimiento)) { linea in
-            OrbeCuadro(
-                t: menosMovimiento ? 0 : linea.date.timeIntervalSinceReferenceDate,
-                color: color, color2: color2,
-                llenado: llenado, inquietud: inquietud, tamano: tamano
-            )
+        Group {
+            if quieto || menosMovimiento {
+                cuadro(3.2)
+            } else {
+                TimelineView(.animation) { cuadro($0.date.timeIntervalSinceReferenceDate) }
+            }
         }
         .frame(width: tamano, height: tamano)
         .accessibilityHidden(true)
+    }
+
+    private func cuadro(_ t: Double) -> some View {
+        OrbeCuadro(
+            t: t, color: color, color2: color2,
+            llenado: llenado, inquietud: inquietud, tamano: tamano
+        )
     }
 }
 

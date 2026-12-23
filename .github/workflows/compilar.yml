@@ -42,7 +42,11 @@ jobs:
         run: |
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/Freno.app Payload/
-          ls Payload/Freno.app Payload/Freno.app/PlugIns
+          # Firma provisional: solo lleva el permiso del grupo que usan los widgets.
+          # AltStore lo lee y vuelve a firmar todo con tu Apple ID.
+          codesign -f -s - --entitlements Soporte/Freno.entitlements --generate-entitlement-der Payload/Freno.app/PlugIns/FrenoIsla.appex
+          codesign -f -s - --entitlements Soporte/Freno.entitlements --generate-entitlement-der Payload/Freno.app
+          codesign -d --entitlements - Payload/Freno.app Payload/Freno.app/PlugIns/FrenoIsla.appex
           zip -qry Freno.ipa Payload
           ls -lh Freno.ipa
 

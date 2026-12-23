@@ -239,16 +239,16 @@ struct PasoRecorrido {
     static let todos: [PasoRecorrido] = [
         PasoRecorrido(parte: .resumen, pestana: .hoy, titulo: "Tu día en un vistazo",
                       texto: "El orbe cuenta tus frenos. Está verde si vas bien, amarillo si te queda poco margen y rojo si te pasaste."),
-        PasoRecorrido(parte: .enfoque, pestana: .hoy, titulo: "Modo enfoque",
-                      texto: "Mientras corre, tus apps frenadas no abren. Para romperlo hay que dejar el botón presionado."),
         PasoRecorrido(parte: .appsHoy, pestana: .hoy, titulo: "Tus apps y sus límites",
                       texto: "Aquí ves cuántas veces entraste a cada una y cuánto queda de tu pase."),
+        PasoRecorrido(parte: .enfoque, pestana: .enfoque, titulo: "Enfócate por bloques",
+                      texto: "Elige una técnica y empieza. Durante el bloque tus apps frenadas no abren; al terminar te toca descanso. Abajo está la respiración 4-7-8."),
         PasoRecorrido(parte: .progreso, pestana: .progreso, titulo: "Tu progreso",
                       texto: "El tiempo que no gastaste, tu hora más débil y tu racha. Toca una barra para ver ese día."),
         PasoRecorrido(parte: .apps, pestana: .apps, titulo: "Conecta tus apps",
                       texto: "Entra en cada app para ponerle límite y seguir los pasos de Atajos. Empieza por la que más te roba tiempo."),
         PasoRecorrido(parte: .ajustes, pestana: .ajustes, titulo: "Ajústalo a ti",
-                      texto: "Cambia la duración de la pausa, el horario de noche y tus ideas para hacer en vez de entrar. Desde aquí repites este tutorial.")
+                      texto: "Cambia la duración de la pausa, el horario de noche y tus ideas para hacer en vez de entrar. Aquí también están los widgets y este tutorial.")
     ]
 }
 

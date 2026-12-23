@@ -313,8 +313,8 @@ struct PausaView: View {
     private var vistaEnfoque: some View {
         VStack(spacing: 28) {
             AnilloEnfoque(
-                inicio: store.enfoqueInicio ?? Date(),
-                fin: store.enfoqueFin ?? Date(),
+                inicio: store.bloque?.inicio ?? Date(),
+                fin: store.bloque?.fin ?? Date(),
                 grosor: 14
             ) { queda in
                 VStack(spacing: 4) {
@@ -437,7 +437,7 @@ struct PausaView: View {
     }
 
     private func romperEnfoque() {
-        store.terminarEnfoque()
+        store.terminarSesion()
         withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) { fase = .respirando }
         reanudar()
     }

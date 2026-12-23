@@ -28,6 +28,7 @@ struct ProgresoView: View {
                     CalendarioRacha(puntos: store.ultimosDias(35), racha: store.racha, mejor: store.mejorRacha)
                     porApp(total)
                     motivos(total)
+                    distracciones(total)
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 32)
@@ -113,14 +114,30 @@ struct ProgresoView: View {
 
     @ViewBuilder
     private func motivos(_ total: DiaStats) -> some View {
-        let lista = total.motivos.sorted { $0.value == $1.value ? $0.key < $1.key : $0.value > $1.value }
+        ListaBarras(titulo: "Para qué entrabas", datos: total.motivos) { motivo in
+            Motivo.todos.first { $0.texto == motivo }?.esExcusa == true ? Tema.rosa : Tema.aviso
+        }
+    }
+
+    @ViewBuilder
+    private func distracciones(_ total: DiaStats) -> some View {
+        ListaBarras(titulo: "Qué te saca del enfoque", datos: total.distracciones) { _ in Tema.noche }
+    }
+}
+
+private struct ListaBarras: View {
+    let titulo: String
+    let datos: [String: Int]
+    let color: (String) -> Color
+
+    var body: some View {
+        let lista = datos.sorted { $0.value == $1.value ? $0.key < $1.key : $0.value > $1.value }
         let mayor = max(1, lista.first?.value ?? 1)
         if !lista.isEmpty {
             Tarjeta {
                 VStack(alignment: .leading, spacing: 14) {
-                    TituloSeccion(texto: "Para qué entrabas")
+                    TituloSeccion(texto: titulo)
                     ForEach(lista, id: \.key) { item in
-                        let excusa = Motivo.todos.first { $0.texto == item.key }?.esExcusa ?? false
                         VStack(alignment: .leading, spacing: 5) {
                             HStack {
                                 Text(item.key).font(Tema.texto(.subheadline, .semibold))
@@ -129,7 +146,7 @@ struct ProgresoView: View {
                             }
                             GeometryReader { g in
                                 Capsule()
-                                    .fill((excusa ? Tema.rosa : Tema.aviso).gradient)
+                                    .fill(color(item.key).gradient)
                                     .frame(width: max(6, g.size.width * CGFloat(item.value) / CGFloat(mayor)))
                             }
                             .frame(height: 6)

@@ -15,7 +15,7 @@ struct HoyView: View {
                     VStack(alignment: .leading, spacing: 18) {
                         encabezado
                         resumen.parteGuia(.resumen)
-                        EnfoqueCard().parteGuia(.enfoque)
+                        EnfoqueCard()
                         Group {
                             if activas.isEmpty { tarjetaConfigurar } else { appsDeHoy }
                         }
@@ -254,70 +254,67 @@ struct FilaAppHoy: View {
     }
 }
 
-// MARK: - Modo enfoque
+// MARK: - Acceso rápido al enfoque
 
 struct EnfoqueCard: View {
     @State private var store = Store.shared
-    @AppStorage("enfoqueMinutos") private var minutos = 25
+    @AppStorage(K.tecnica) private var tecnicaRaw = TecnicaEnfoque.pomodoro.rawValue
 
     var body: some View {
-        Tarjeta {
-            if let fin = store.enfoqueFin {
-                activo(fin: fin)
-            } else {
-                inactivo
+        Button {
+            Router.shared.pestana = .enfoque
+        } label: {
+            Tarjeta {
+                if let bloque = store.bloque { enCurso(bloque) } else { libre }
             }
+            .contentShape(Rectangle())
         }
-        .animation(.spring(response: 0.45, dampingFraction: 0.85), value: store.enfoqueFin)
+        .buttonStyle(.plain)
     }
 
-    private func activo(fin: Date) -> some View {
-        VStack(spacing: 16) {
-            HStack(spacing: 18) {
-                AnilloEnfoque(inicio: store.enfoqueInicio ?? fin, fin: fin, grosor: 9) { queda in
-                    Image(systemName: queda > 0 ? "lock.fill" : "checkmark")
-                        .font(.title2.weight(.bold))
-                        .foregroundStyle(queda > 0 ? Tema.acento : Tema.exito)
-                        .contentTransition(.symbolEffect(.replace))
-                }
-                .frame(width: 84, height: 84)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Modo enfoque").font(Tema.texto(.headline, .bold))
-                    TimelineView(.periodic(from: .now, by: 1)) { linea in
-                        Text(formatoReloj(max(0, fin.timeIntervalSince(linea.date))))
-                            .font(Tema.titulo(36))
-                            .monospacedDigit()
-                    }
-                    Text("Tus apps frenadas no abren")
-                        .font(.caption)
-                        .foregroundStyle(Tema.texto2)
-                }
-                Spacer(minLength: 0)
+    private func enCurso(_ bloque: BloqueEnfoque) -> some View {
+        HStack(spacing: 16) {
+            AnilloEnfoque(inicio: bloque.inicio, fin: bloque.fin, grosor: 7) { queda in
+                Image(systemName: queda == 0 ? "checkmark" : (bloque.esEnfoque ? "lock.fill" : "cup.and.saucer.fill"))
+                    .font(.headline.weight(.bold))
+                    .foregroundStyle(queda > 0 && bloque.esEnfoque ? Tema.acento : Tema.exito)
             }
-            BotonMantener(texto: "Mantén presionado para terminar", segundos: 3) { store.terminarEnfoque() }
+            .frame(width: 58, height: 58)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(bloque.titulo).font(Tema.texto(.subheadline, .semibold)).foregroundStyle(Tema.texto2)
+                TimelineView(.periodic(from: .now, by: 1)) { linea in
+                    Text(formatoReloj(max(0, bloque.fin.timeIntervalSince(linea.date))))
+                        .font(Tema.titulo(32))
+                        .monospacedDigit()
+                }
+            }
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(Tema.texto2)
         }
     }
 
-    private var inactivo: some View {
-        VStack(alignment: .leading, spacing: 14) {
+    private var libre: some View {
+        let tecnica = TecnicaEnfoque(rawValue: tecnicaRaw) ?? .pomodoro
+        return HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 3) {
                 Text("Modo enfoque").font(Tema.texto(.title3, .bold))
-                Text("Tus apps frenadas no abren hasta que termine.")
+                Text("\(tecnica.nombre), \(Ajustes.plan(tecnica).enfoque) minutos")
                     .font(.subheadline)
                     .foregroundStyle(Tema.texto2)
             }
-            HStack(spacing: 8) {
-                ForEach([25, 50, 90], id: \.self) { m in
-                    Chip(texto: "\(m) min", seleccionado: minutos == m) { minutos = m }
-                }
-            }
+            Spacer(minLength: 0)
             Button {
-                store.iniciarEnfoque(minutos: minutos)
+                Router.shared.pestana = .enfoque
+                store.empezarSesion(tecnica)
             } label: {
-                Label("Empezar", systemImage: "play.fill")
+                Image(systemName: "play.fill")
+                    .font(.title3)
+                    .foregroundStyle(.black)
+                    .frame(width: 54, height: 54)
+                    .background(Circle().fill(Tema.acento.gradient))
             }
-            .buttonStyle(EstiloBotonLleno(color: Tema.acento))
+            .buttonStyle(.plain)
+            .accessibilityLabel("Empezar enfoque")
         }
-        .sensoryFeedback(.success, trigger: store.enfoqueFin) { _, nuevo in nuevo != nil }
     }
 }

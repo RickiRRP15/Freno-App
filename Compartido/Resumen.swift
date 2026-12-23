@@ -1,0 +1,109 @@
+import Foundation
+
+/// Copia pequeña de los datos que la app deja lista para los widgets.
+struct ResumenFreno: Codable, Hashable {
+    struct Dia: Codable, Hashable {
+        var letra: String
+        var frenos: Int
+        var aperturas: Int
+    }
+
+    struct App: Codable, Hashable, Identifiable {
+        var id: String
+        var nombre: String
+        var simbolo: String
+        var rgb: [Double]
+        var dibujoNegro: Bool
+        var aperturas: Int
+        var limite: Int
+
+        var parte: Double { min(1, Double(aperturas) / Double(max(1, limite))) }
+        var pasada: Bool { aperturas >= limite }
+    }
+
+    var dia = ""
+    var frenos = 0
+    var aperturas = 0
+    var minutos = 0
+    var recuperados = 0
+    var bloques = 0
+    var minutosEnfoque = 0
+    var racha = 0
+    var mejorRacha = 0
+    var semana: [Dia] = []
+    var apps: [App] = []
+    var bloque: BloqueEnfoque? = nil
+    var tecnica: TecnicaEnfoque = .pomodoro
+    var planPersonal = PlanEnfoque(enfoque: 45, descanso: 10, largo: 20)
+
+    func plan(_ t: TecnicaEnfoque) -> PlanEnfoque {
+        t.plan(personalEnfoque: planPersonal.enfoque, personalDescanso: planPersonal.descanso)
+    }
+
+    /// Lo mismo visto en otra fecha: si ya es otro día, los contadores de hoy arrancan en cero.
+    func visto(_ fecha: Date) -> ResumenFreno {
+        guard !dia.isEmpty, claveDia(fecha) != dia else { return self }
+        var r = self
+        r.dia = claveDia(fecha)
+        r.frenos = 0
+        r.aperturas = 0
+        r.minutos = 0
+        r.recuperados = 0
+        r.bloques = 0
+        r.minutosEnfoque = 0
+        r.apps = apps.map { var a = $0; a.aperturas = 0; return a }
+        if !semana.isEmpty {
+            r.semana = Array(semana.dropFirst()) + [Dia(letra: formatoFecha(fecha, "EEEEE").uppercased(), frenos: 0, aperturas: 0)]
+        }
+        return r
+    }
+
+    // MARK: Guardar y leer
+
+    private static let clave = "freno.resumen"
+
+    /// AltStore le pone apellido al grupo al firmar la app y deja el nombre final en Info.plist.
+    private static let grupo: String = {
+        let puestos = Bundle.main.object(forInfoDictionaryKey: "ALTAppGroups") as? [String] ?? []
+        return puestos.first { $0.contains("freno") } ?? "group.com.rickyricardo.freno"
+    }()
+
+    private static var cajon: UserDefaults? {
+        guard FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: grupo) != nil else { return nil }
+        return UserDefaults(suiteName: grupo)
+    }
+
+    /// `true` si la app y los widgets comparten datos de verdad.
+    static var conectado: Bool { cajon != nil }
+
+    static func leer() -> ResumenFreno? {
+        guard let data = cajon?.data(forKey: clave) else { return nil }
+        return try? JSONDecoder().decode(ResumenFreno.self, from: data)
+    }
+
+    /// Devuelve `true` si algo cambió.
+    @discardableResult
+    func guardar() -> Bool {
+        guard let cajon = Self.cajon, self != Self.leer(), let data = try? JSONEncoder().encode(self) else { return false }
+        cajon.set(data, forKey: Self.clave)
+        return true
+    }
+
+    /// Datos de muestra para la galería de widgets.
+    static let ejemplo = ResumenFreno(
+        dia: "", frenos: 9, aperturas: 5, minutos: 43, recuperados: 63, bloques: 2, minutosEnfoque: 50,
+        racha: 6, mejorRacha: 13,
+        semana: zip(["J", "V", "S", "D", "L", "M", "M"], [(10, 8), (12, 5), (10, 9), (12, 6), (11, 11), (13, 8), (9, 5)])
+            .map { Dia(letra: $0, frenos: $1.0, aperturas: $1.1) },
+        apps: [
+            App(id: "instagram", nombre: "Instagram", simbolo: "camera.fill", rgb: [0.93, 0.25, 0.50], dibujoNegro: false, aperturas: 7, limite: 10),
+            App(id: "tiktok", nombre: "TikTok", simbolo: "music.note", rgb: [0.16, 0.92, 0.90], dibujoNegro: true, aperturas: 3, limite: 6),
+            App(id: "youtube", nombre: "YouTube", simbolo: "play.fill", rgb: [1.00, 0.22, 0.20], dibujoNegro: false, aperturas: 2, limite: 8)
+        ]
+    )
+}
+
+func claveDia(_ fecha: Date) -> String {
+    let c = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: fecha)
+    return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+}

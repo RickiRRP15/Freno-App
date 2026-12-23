@@ -45,7 +45,8 @@ final class RecorridoCompleto: XCTestCase {
         let permiso = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"]
         XCTAssertTrue(permiso.waitForExistence(timeout: 8), "No pidió permiso de avisos")
         if permiso.exists { permiso.tap() }
-        XCTAssertTrue(app.staticTexts["Modo enfoque"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Empezar"].waitForNonExistence(timeout: 5))
+        foto("u7-fin")
     }
 
     func testMejorNoLlevaAlInicio() {
@@ -55,7 +56,7 @@ final class RecorridoCompleto: XCTestCase {
         let salio = app.wait(for: .runningBackground, timeout: 10) || app.state == .runningBackgroundSuspended
         XCTAssertTrue(salio, "Freno no se fue a la pantalla de inicio")
         app.activate()
-        XCTAssertTrue(app.staticTexts["Modo enfoque"].waitForExistence(timeout: 6), "La pausa se quedó pegada al volver")
+        XCTAssertTrue(app.buttons["Listo"].waitForNonExistence(timeout: 6), "La pausa se quedó pegada al volver")
         foto("p2-vuelta")
     }
 
@@ -73,19 +74,67 @@ final class RecorridoCompleto: XCTestCase {
         XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 8))
         foto("p5-sin-app")
         app.alerts.buttons["OK"].tap()
-        XCTAssertTrue(app.staticTexts["Modo enfoque"].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.buttons["Entrar 10 min"].waitForNonExistence(timeout: 6))
     }
 
-    func testEnfoqueSoloSeRompeManteniendo() {
-        abrir("hoy")
-        tocar("Empezar")
-        let romper = app.buttons["Mantén presionado para terminar"].firstMatch
-        XCTAssertTrue(romper.waitForExistence(timeout: 6))
-        romper.tap()
-        foto("e1-activo")
-        XCTAssertTrue(romper.exists, "Un toque corto rompió el enfoque")
-        romper.press(forDuration: 3.6)
-        XCTAssertTrue(app.buttons["Empezar"].waitForExistence(timeout: 6), "Mantener presionado no lo terminó")
+    func testSesionDeEnfoque() {
+        abrir("tecnicas")
+        foto("e1-tecnicas")
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'A tu medida'")).firstMatch.tap()
+        foto("e2-personal")
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'Pomodoro'")).firstMatch.tap()
+        tocar("Empezar 25 min")
+        tocar("Me distraje")
+        foto("e3-distraccion")
+        tocar("Ruido")
+        let parar = app.buttons["Mantén presionado para parar"].firstMatch
+        XCTAssertTrue(parar.waitForExistence(timeout: 6))
+        parar.tap()
+        XCTAssertFalse(app.buttons["Terminar la sesión"].waitForExistence(timeout: 2), "Un toque corto paró el bloque")
+        parar.press(forDuration: 3.8)
+        foto("e4-parar")
+        tocar("Pasar al descanso")
+        foto("e5-descanso")
+        tocar("Empezar bloque 2")
+        XCTAssertTrue(app.staticTexts["Bloque 2"].waitForExistence(timeout: 6))
+    }
+
+    func testBloqueCompletado() {
+        abrir("bloquefin")
+        XCTAssertTrue(app.buttons["Descansar 15 min"].waitForExistence(timeout: 15), "El bloque 4 debe dar descanso largo")
+        foto("e6-completado", espera: 0.6)
+        tocar("Descansar 15 min")
+        XCTAssertTrue(app.staticTexts["Descanso largo"].waitForExistence(timeout: 6))
+    }
+
+    func testRespiracion() {
+        abrir("tecnicas")
+        tocar("Respiración 4-7-8")
+        foto("r1-inicio")
+        tocar("2 ciclos")
+        tocar("Comenzar")
+        foto("r2-inhala", espera: 1.5)
+        foto("r3-sosten", espera: 5)
+        foto("r4-exhala", espera: 7)
+        XCTAssertTrue(app.buttons["Listo"].waitForExistence(timeout: 45), "La respiración no terminó")
+        foto("r5-fin")
+        tocar("Listo")
+        XCTAssertTrue(app.buttons["Empezar 25 min"].waitForExistence(timeout: 6))
+    }
+
+    func testGaleriaDeWidgets() {
+        abrir("ajustes")
+        tocar("Widgets")
+        foto("w1")
+        XCTAssertFalse(app.staticTexts["Esta instalación no comparte datos con los widgets"].exists)
+        for i in 2...5 {
+            app.swipeUp()
+            foto("w\(i)")
+        }
+        abrir("bloquecorto")
+        tocar("Widgets")
+        app.swipeUp()
+        foto("w6-corriendo")
     }
 
     func testPantallasSecundarias() {

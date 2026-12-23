@@ -12,8 +12,9 @@ struct DiaStats: Codable, Equatable {
     var excesos: [String: Int] = [:]    // aperturas por encima del límite
     var motivos: [String: Int] = [:]    // para qué ibas a entrar
     var horas: [String: Int] = [:]      // intentos por hora del día ("0"..."23")
-    var enfoques: Int = 0               // sesiones de enfoque completadas
+    var enfoques: Int = 0               // bloques de enfoque completados
     var minutosEnfoque: Int = 0
+    var distracciones: [String: Int] = [:]  // qué te sacó del enfoque
 
     init() {}
 
@@ -32,12 +33,14 @@ struct DiaStats: Codable, Equatable {
         horas = try mapa(.horas)
         enfoques = try c.decodeIfPresent(Int.self, forKey: .enfoques) ?? 0
         minutosEnfoque = try c.decodeIfPresent(Int.self, forKey: .minutosEnfoque) ?? 0
+        distracciones = try mapa(.distracciones)
     }
 
     var totalIntentos: Int { intentos.values.reduce(0, +) }
     var totalAperturas: Int { aperturas.values.reduce(0, +) }
     var totalFrenos: Int { frenos.values.reduce(0, +) }
     var totalExcesos: Int { excesos.values.reduce(0, +) }
+    var totalDistracciones: Int { distracciones.values.reduce(0, +) }
 
     /// Minutos en una app: los reales si se midieron; si no, los del pase que te diste.
     func minutosUso(_ clave: String) -> Int {
@@ -73,6 +76,7 @@ struct DiaStats: Codable, Equatable {
         r.horas.merge(otro.horas, uniquingKeysWith: +)
         r.enfoques += otro.enfoques
         r.minutosEnfoque += otro.minutosEnfoque
+        r.distracciones.merge(otro.distracciones, uniquingKeysWith: +)
         return r
     }
 }
@@ -90,8 +94,7 @@ struct DatosGuardados: Codable {
     var dias: [String: DiaStats] = [:]
     var pases: [String: Double] = [:]
     var entradas: [String: Double]? = nil
-    var enfoqueInicio: Double? = nil
-    var enfoqueFin: Double? = nil
+    var bloque: BloqueEnfoque? = nil
     var primerDia: String? = nil
     var mejorRacha: Int? = nil
 }
@@ -106,23 +109,14 @@ final class Store {
     private(set) var dias: [String: DiaStats] = [:]
     private(set) var pases: [String: Date] = [:]
     private(set) var entradas: [String: Date] = [:]
-    private(set) var enfoqueInicio: Date? = nil
-    private(set) var enfoqueFin: Date? = nil
+    /// Bloque de enfoque o descanso en curso; si ya terminó, espera a que decidas seguir.
+    private(set) var bloque: BloqueEnfoque? = nil
     private(set) var primerDia: String = ""
     private(set) var mejorRacha: Int = 0
     /// Cambia a medianoche para que las pantallas abiertas pasen al día nuevo.
     private(set) var diaActual: String = ""
 
     private let claveDatos = "freno.datos.v1"
-
-    private static let formatoDia: DateFormatter = {
-        let f = DateFormatter()
-        f.calendar = Calendar(identifier: .gregorian)
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.timeZone = .autoupdatingCurrent
-        f.dateFormat = "yyyy-MM-dd"
-        return f
-    }()
 
     private init() {
         Ajustes.registrar()
@@ -134,9 +128,7 @@ final class Store {
         }
     }
 
-    static func clave(_ fecha: Date) -> String {
-        formatoDia.string(from: fecha)
-    }
+    static func clave(_ fecha: Date) -> String { claveDia(fecha) }
 
     // MARK: Consultas
 
@@ -163,8 +155,8 @@ final class Store {
     }
 
     var enfoqueActivo: Bool {
-        guard let fin = enfoqueFin else { return false }
-        return fin > Date()
+        guard let bloque else { return false }
+        return bloque.esEnfoque && bloque.corriendo(Date())
     }
 
     /// La automatización deja pasar la app sin pausa solo si hay un pase vigente y no estás en enfoque.
@@ -184,7 +176,10 @@ final class Store {
 
     private var inicioUso: Date {
         let cal = Calendar.current
-        return Store.formatoDia.date(from: primerDia).map { cal.startOfDay(for: $0) } ?? cal.startOfDay(for: Date())
+        let p = primerDia.split(separator: "-").compactMap { Int($0) }
+        guard p.count == 3 else { return cal.startOfDay(for: Date()) }
+        let fecha = Calendar(identifier: .gregorian).date(from: DateComponents(year: p[0], month: p[1], day: p[2]))
+        return cal.startOfDay(for: fecha ?? Date())
     }
 
     private func estado(_ dia: Date) -> PuntoDia.Estado {
@@ -283,42 +278,59 @@ final class Store {
 
     // MARK: Enfoque
 
-    func iniciarEnfoque(minutos: Int) {
+    func empezarSesion(_ tecnica: TecnicaEnfoque) {
         let ahora = Date()
-        let fin = ahora.addingTimeInterval(TimeInterval(max(1, minutos) * 60))
-        cerrarEnfoqueVencido(ahora)
-        for app in AppObjetivo.allCases where pases[app.rawValue] != nil {
-            Notificaciones.cancelarFin(app: app)
+        cerrarBloque(ahora)
+        UserDefaults.standard.set(tecnica.rawValue, forKey: K.tecnica)
+        poner(.primero(tecnica, Ajustes.plan(tecnica), ahora))
+    }
+
+    /// Del enfoque al descanso, o del descanso al bloque siguiente.
+    func siguienteBloque() {
+        guard let actual = bloque else { return }
+        let ahora = Date()
+        cerrarBloque(ahora)
+        poner(actual.siguiente(ahora))
+    }
+
+    func terminarSesion() {
+        guard bloque != nil else { return }
+        cerrarBloque(Date())
+        bloque = nil
+        guardar()
+        Notificaciones.cancelarBloque()
+        Isla.quitarSesion()
+    }
+
+    func anotarDistraccion(_ motivo: String) {
+        modificarHoy { $0.distracciones[motivo, default: 0] += 1 }
+    }
+
+    private func poner(_ nuevo: BloqueEnfoque) {
+        if nuevo.esEnfoque {
+            for app in AppObjetivo.allCases where pases[app.rawValue] != nil {
+                Notificaciones.cancelarFin(app: app)
+            }
+            pases.removeAll()
         }
-        pases.removeAll()
-        enfoqueInicio = ahora
-        enfoqueFin = fin
+        bloque = nuevo
         guardar()
-        Notificaciones.programarFinEnfoque(fecha: fin, minutos: minutos)
-        Isla.mostrarEnfoque(inicio: ahora, fin: fin)
+        Notificaciones.programarBloque(nuevo)
+        Isla.mostrarBloque(nuevo)
     }
 
-    func terminarEnfoque() {
-        cerrarEnfoqueVencido(Date())
-        enfoqueInicio = nil
-        enfoqueFin = nil
-        guardar()
-        Notificaciones.cancelarEnfoque()
-        Isla.quitarEnfoque()
-    }
-
-    /// Si la sesión llegó al final, la suma al día en que terminó.
+    /// Suma el bloque actual a las estadísticas. Si se cortó antes, cuentan los minutos pero no el bloque.
     @discardableResult
-    private func cerrarEnfoqueVencido(_ ahora: Date) -> Bool {
-        guard let fin = enfoqueFin, fin <= ahora else { return false }
-        let inicio = enfoqueInicio ?? fin
-        let minutos = Int((fin.timeIntervalSince(inicio) / 60).rounded())
-        modificar(Store.clave(fin)) {
-            $0.enfoques += 1
+    private func cerrarBloque(_ ahora: Date) -> Bool {
+        guard let actual = bloque, actual.esEnfoque, !actual.anotado else { return false }
+        let completo = actual.fin <= ahora
+        let minutos = Int((min(actual.fin, ahora).timeIntervalSince(actual.inicio) / 60).rounded(.down))
+        bloque?.anotado = true
+        guard completo || minutos > 0 else { return true }
+        modificar(Store.clave(min(actual.fin, ahora))) {
+            if completo { $0.enfoques += 1 }
             $0.minutosEnfoque += minutos
         }
-        enfoqueFin = nil
-        enfoqueInicio = nil
         return true
     }
 
@@ -331,25 +343,32 @@ final class Store {
         let vigentes = pases.filter { $0.value > ahora }
         var cambio = vigentes.count != pases.count
         if cambio { pases = vigentes }
-        if cerrarEnfoqueVencido(ahora) { cambio = true }
+        if let actual = bloque, !actual.corriendo(ahora) {
+            if cerrarBloque(ahora) { cambio = true }
+            // Un bloque que nadie siguió en dos horas ya no espera a nadie.
+            if ahora.timeIntervalSince(actual.fin) > 2 * 3600 {
+                bloque = nil
+                cambio = true
+                Isla.quitarSesion()
+            }
+        }
         let actual = racha
         if actual > mejorRacha {
             mejorRacha = actual
             cambio = true
         }
-        if cambio { guardar() }
-        Isla.quitarVencidas()
+        if cambio { guardar() } else { publicar() }
+        Isla.quitarPasesVencidos()
     }
 
     func borrarTodo() {
         for app in AppObjetivo.allCases { Notificaciones.cancelarFin(app: app) }
-        Notificaciones.cancelarEnfoque()
+        Notificaciones.cancelarBloque()
         Isla.quitarTodo()
         dias = [:]
         pases = [:]
         entradas = [:]
-        enfoqueInicio = nil
-        enfoqueFin = nil
+        bloque = nil
         mejorRacha = 0
         primerDia = Store.clave(Date())
         guardar()
@@ -378,8 +397,7 @@ final class Store {
         dias = g.dias
         pases = g.pases.mapValues { Date(timeIntervalSince1970: $0) }
         entradas = (g.entradas ?? [:]).mapValues { Date(timeIntervalSince1970: $0) }
-        enfoqueInicio = g.enfoqueInicio.map { Date(timeIntervalSince1970: $0) }
-        enfoqueFin = g.enfoqueFin.map { Date(timeIntervalSince1970: $0) }
+        bloque = g.bloque
         primerDia = g.primerDia ?? ""
         mejorRacha = g.mejorRacha ?? 0
     }
@@ -394,14 +412,52 @@ final class Store {
             dias: dias,
             pases: pases.mapValues { $0.timeIntervalSince1970 },
             entradas: entradas.mapValues { $0.timeIntervalSince1970 },
-            enfoqueInicio: enfoqueInicio?.timeIntervalSince1970,
-            enfoqueFin: enfoqueFin?.timeIntervalSince1970,
+            bloque: bloque,
             primerDia: primerDia,
             mejorRacha: mejorRacha
         )
         if let data = try? JSONEncoder().encode(guardado) {
             UserDefaults.standard.set(data, forKey: claveDatos)
         }
+        publicar()
+    }
+
+    // MARK: Widgets
+
+    /// Deja los datos al día para los widgets y los refresca si algo cambió.
+    func publicar() {
+        if resumen().guardar() { Widgets.refrescar() }
+    }
+
+    func resumen() -> ResumenFreno {
+        let hoy = self.hoy
+        return ResumenFreno(
+            dia: Store.clave(Date()),
+            frenos: hoy.totalFrenos,
+            aperturas: hoy.totalAperturas,
+            minutos: hoy.totalMinutos,
+            recuperados: minutosRecuperados(hoy),
+            bloques: hoy.enfoques,
+            minutosEnfoque: hoy.minutosEnfoque,
+            racha: racha,
+            mejorRacha: mejorRacha,
+            semana: ultimosDias(7).map {
+                ResumenFreno.Dia(
+                    letra: formatoFecha($0.fecha, "EEEEE").uppercased(),
+                    frenos: $0.stats.totalFrenos, aperturas: $0.stats.totalAperturas
+                )
+            },
+            apps: Ajustes.appsActivas.map { app in
+                ResumenFreno.App(
+                    id: app.rawValue, nombre: app.nombre, simbolo: app.simbolo,
+                    rgb: [app.rgb.0, app.rgb.1, app.rgb.2], dibujoNegro: app.dibujoNegro,
+                    aperturas: aperturasHoy(app), limite: Ajustes.limite(app)
+                )
+            },
+            bloque: bloque,
+            tecnica: Ajustes.tecnica,
+            planPersonal: Ajustes.plan(.personal)
+        )
     }
 }
 
@@ -413,7 +469,7 @@ struct SolicitudPausa: Identifiable, Equatable {
     var esPrueba: Bool = false
 }
 
-enum Pestana: Hashable { case hoy, progreso, apps, ajustes }
+enum Pestana: Hashable { case hoy, enfoque, progreso, apps, ajustes }
 
 @MainActor
 @Observable
@@ -423,6 +479,7 @@ final class Router {
     var pausa: SolicitudPausa? = nil
     var pestana: Pestana = .hoy
     var mostrarTutorial = false
+    var mostrarRespiracion = false
     /// Paso del recorrido por la interfaz; nil si no está activo.
     var pasoRecorrido: Int? = nil
     /// Posición en pantalla de las partes que señala el recorrido.

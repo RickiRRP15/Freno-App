@@ -3,13 +3,6 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 
-@main
-struct FrenoIslaBundle: WidgetBundle {
-    var body: some Widget {
-        IslaWidget()
-    }
-}
-
 struct IslaWidget: Widget {
     private static let alerta = Color(red: 1.00, green: 0.30, blue: 0.42)
 
@@ -33,7 +26,7 @@ struct IslaWidget: Widget {
                         .padding(.leading, 4)
                 }
                 DynamicIslandExpandedRegion(.center) {
-                    Text(mensaje(a, vencido: vencido))
+                    Text(vencido ? a.tituloFin : a.titulo)
                         .font(.system(.subheadline, design: .rounded).weight(.semibold))
                         .lineLimit(1)
                 }
@@ -47,18 +40,14 @@ struct IslaWidget: Widget {
                 DynamicIslandExpandedRegion(.bottom) {
                     HStack(spacing: 14) {
                         Barra(estado: s, vencido: vencido, tinte: tinte)
-                        if vencido || !a.esEnfoque {
-                            Button(intent: CerrarActividadIntent(clave: a.clave)) {
-                                Text(vencido ? "Listo" : "Ya terminé")
-                                    .font(.system(.footnote, design: .rounded).weight(.bold))
-                            }
-                            .tint(tinte)
+                        if vencido || a.clase == .pase {
+                            BotonActividad(atributos: a, texto: vencido ? a.boton : "Ya terminé", tinte: tinte)
                         }
                     }
                     .padding(.horizontal, 4)
                 }
             } compactLeading: {
-                Image(systemName: vencido ? "hand.raised.fill" : a.simbolo)
+                Image(systemName: simbolo(a, vencido: vencido))
                     .font(.footnote.weight(.bold))
                     .foregroundStyle(tinte)
             } compactTrailing: {
@@ -67,7 +56,7 @@ struct IslaWidget: Widget {
                     .foregroundStyle(tinte)
                     .frame(maxWidth: 46)
             } minimal: {
-                Image(systemName: vencido ? "hand.raised.fill" : a.simbolo)
+                Image(systemName: simbolo(a, vencido: vencido))
                     .font(.footnote.weight(.bold))
                     .foregroundStyle(tinte)
             }
@@ -76,14 +65,36 @@ struct IslaWidget: Widget {
     }
 
     private func color(_ a: ActividadFreno, vencido: Bool) -> Color {
-        if vencido && !a.esEnfoque { return Self.alerta }
+        if vencido && a.clase == .pase { return Self.alerta }
         return Color(red: a.rojo, green: a.verde, blue: a.azul)
     }
 }
 
-private func mensaje(_ a: ActividadFreno, vencido: Bool) -> String {
-    if a.esEnfoque { return vencido ? "¡Enfoque completado!" : "Modo enfoque" }
-    return vencido ? "Se acabó tu pase" : "Pase de \(a.titulo)"
+private func simbolo(_ a: ActividadFreno, vencido: Bool) -> String {
+    guard vencido else { return a.simbolo }
+    return a.clase == .pase ? "hand.raised.fill" : "checkmark"
+}
+
+/// En un pase lo devuelve; en una sesión pasa al bloque que toca.
+private struct BotonActividad: View {
+    let atributos: ActividadFreno
+    let texto: String
+    let tinte: Color
+
+    var body: some View {
+        if atributos.clase == .pase {
+            Button(intent: CerrarPaseIntent(clave: atributos.clave)) { etiqueta }.tint(tinte)
+        } else {
+            Button(intent: SiguienteBloqueIntent()) { etiqueta }.tint(tinte)
+        }
+    }
+
+    private var etiqueta: some View {
+        Text(texto)
+            .font(.system(.footnote, design: .rounded).weight(.bold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+    }
 }
 
 private struct Reloj: View {
@@ -129,31 +140,26 @@ private struct PantallaBloqueada: View {
     var body: some View {
         let a = contexto.attributes
         let vencido = contexto.isStale
-        let tinte = vencido && !a.esEnfoque
+        let tinte = vencido && a.clase == .pase
             ? Color(red: 1.00, green: 0.30, blue: 0.42)
             : Color(red: a.rojo, green: a.verde, blue: a.azul)
         VStack(spacing: 12) {
             HStack(spacing: 12) {
-                Image(systemName: vencido && !a.esEnfoque ? "hand.raised.fill" : a.simbolo)
+                Image(systemName: simbolo(a, vencido: vencido))
                     .font(.title3.weight(.bold))
                     .foregroundStyle(tinte)
                     .frame(width: 44, height: 44)
                     .background(Circle().fill(tinte.opacity(0.18)))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(mensaje(a, vencido: vencido))
+                    Text(vencido ? a.tituloFin : a.titulo)
                         .font(.system(.headline, design: .rounded))
-                    Text(vencido
-                         ? (a.esEnfoque ? "Buen trabajo." : "Cierra y sigue con lo tuyo.")
-                         : (a.esEnfoque ? "Tus apps frenadas esperan." : "Haz lo que ibas a hacer y sal."))
+                    Text(vencido ? a.detalleFin : a.detalle)
                         .font(.caption)
                         .foregroundStyle(.white.opacity(0.65))
                 }
                 Spacer(minLength: 8)
                 if vencido {
-                    Button(intent: CerrarActividadIntent(clave: a.clave)) {
-                        Text("Listo").font(.system(.subheadline, design: .rounded).weight(.bold))
-                    }
-                    .tint(tinte)
+                    BotonActividad(atributos: a, texto: a.boton, tinte: tinte)
                 } else {
                     Reloj(estado: contexto.state, vencido: false)
                         .font(.system(.title, design: .rounded).weight(.bold))

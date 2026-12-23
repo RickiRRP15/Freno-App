@@ -40,18 +40,24 @@ enum Notificaciones {
         centro.removeDeliveredNotifications(withIdentifiers: ids(app))
     }
 
-    static func programarFinEnfoque(fecha: Date, minutos: Int) {
-        cancelarEnfoque()
+    static func programarBloque(_ b: BloqueEnfoque) {
+        cancelarBloque()
         programar(
-            id: "fin.enfoque", fecha: fecha,
-            titulo: "¡Enfoque completado!",
-            cuerpo: "Terminaste \(formatoMinutos(minutos)) sin distracciones."
+            id: idBloque, fecha: b.fin,
+            titulo: b.esEnfoque ? "Bloque \(b.numero) completado" : "Se acabó el descanso",
+            cuerpo: b.esEnfoque
+                ? "\(b.siguiente(b.fin).minutos) minutos de descanso. Levántate y mira lejos un rato."
+                : "Cuando quieras, empieza el bloque \(b.numero + 1)."
         )
     }
 
-    static func cancelarEnfoque() {
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["fin.enfoque"])
+    static func cancelarBloque() {
+        let centro = UNUserNotificationCenter.current()
+        centro.removePendingNotificationRequests(withIdentifiers: [idBloque])
+        centro.removeDeliveredNotifications(withIdentifiers: [idBloque])
     }
+
+    private static let idBloque = "fin.bloque"
 
     private static func programar(id: String, fecha: Date, titulo: String, cuerpo: String) {
         let contenido = UNMutableNotificationContent()

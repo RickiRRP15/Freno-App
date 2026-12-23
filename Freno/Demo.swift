@@ -37,8 +37,24 @@ enum Demo {
         case "ajustes": router.pestana = .ajustes
         case "pausa", "elegir", "frenado", "limite": router.prepararPausa(.instagram)
         case "enfoque":
-            Store.shared.iniciarEnfoque(minutos: 25)
+            Store.shared.empezarSesion(.pomodoro)
             router.prepararPausa(.tiktok)
+        case "tecnicas": router.pestana = .enfoque
+        case "bloque":
+            router.pestana = .enfoque
+            Store.shared.empezarSesion(.ultradiano)
+        case "bloquefin":
+            router.pestana = .enfoque
+            var g = datos()
+            var b = BloqueEnfoque.primero(.pomodoro, Ajustes.plan(.pomodoro), Date().addingTimeInterval(-1497))
+            b.numero = 4
+            g.bloque = b
+            Store.shared.aplicar(g)
+        case "bloquecorto":
+            var b = BloqueEnfoque.primero(.pomodoro, Ajustes.plan(.pomodoro), Date().addingTimeInterval(-600))
+            b.numero = 2
+            Store.shared.aplicar({ var g = datos(); g.bloque = b; return g }())
+            router.pestana = .ajustes
         case "isla": Store.shared.abrir(.instagram, minutos: 10, exceso: false, motivo: nil)
         case "vencido": Store.shared.abrir(.instagram, minutos: 1, exceso: false, motivo: nil)
         case "recorrido": router.pasoRecorrido = 0
@@ -61,6 +77,7 @@ enum Demo {
             s.minutos = ["instagram": 12 + n * 5, "tiktok": 9 + n, "youtube": 22]
             s.intentos = ["instagram": 9, "tiktok": 5, "youtube": 4]
             s.horas = ["8": 2, "12": 3, "13": 2, "17": 1, "20": 3, "21": 4 + n, "22": 8, "23": 5]
+            s.distracciones = ["El celular": 2, "Un pensamiento": 1 + n % 2]
             s.motivos = ["Responder": 3, "Aburrimiento": 2 + n, "Costumbre": 1, "Publicar": 1]
             if atras % 3 == 0 {
                 s.enfoques = 1

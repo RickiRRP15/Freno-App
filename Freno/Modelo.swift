@@ -130,12 +130,14 @@ enum AppObjetivo: String, AppEnum, CaseIterable, Identifiable, Codable {
     var color: Color { Color(red: rgb.0, green: rgb.1, blue: rgb.2) }
 
     /// Color del dibujo dentro del ícono (negro sobre fondos claros).
-    var colorDibujo: Color {
+    var dibujoNegro: Bool {
         switch self {
-        case .snapchat, .x, .threads, .tiktok, .amazon, .otra: return .black
-        default: return .white
+        case .snapchat, .x, .threads, .tiktok, .amazon, .otra: return true
+        default: return false
         }
     }
+
+    var colorDibujo: Color { dibujoNegro ? .black : .white }
 }
 
 // MARK: - Motivos
@@ -178,6 +180,10 @@ enum K {
     static let tutorialVisto = "tutorialVisto"
     static let appsActivas = "appsActivas"
     static let salidasConectadas = "salidasConectadas"
+    static let tecnica = "tecnicaEnfoque"
+    static let personalEnfoque = "personalEnfoque"
+    static let personalDescanso = "personalDescanso"
+    static let respirarAntes = "respirarAntes"
 
     static func limite(_ app: AppObjetivo) -> String { "limite.\(app.rawValue)" }
 }
@@ -206,7 +212,11 @@ enum Ajustes {
             K.irAInicio: true,
             K.alternativas: alternativasPorDefecto,
             K.appsActivas: "",
-            K.salidasConectadas: ""
+            K.salidasConectadas: "",
+            K.tecnica: TecnicaEnfoque.pomodoro.rawValue,
+            K.personalEnfoque: 45,
+            K.personalDescanso: 10,
+            K.respirarAntes: false
         ]
         for app in AppObjetivo.allCases {
             valores[K.limite(app)] = limitePorDefecto
@@ -229,6 +239,12 @@ enum Ajustes {
     static var pedirMotivo: Bool { d.bool(forKey: K.pedirMotivo) }
     static var vibrar: Bool { d.bool(forKey: K.vibrar) }
     static var irAInicio: Bool { d.bool(forKey: K.irAInicio) }
+
+    static var tecnica: TecnicaEnfoque { TecnicaEnfoque(rawValue: d.string(forKey: K.tecnica) ?? "") ?? .pomodoro }
+
+    static func plan(_ tecnica: TecnicaEnfoque) -> PlanEnfoque {
+        tecnica.plan(personalEnfoque: d.integer(forKey: K.personalEnfoque), personalDescanso: d.integer(forKey: K.personalDescanso))
+    }
 
     /// Una alternativa por línea; si la lista queda vacía se usan las de fábrica.
     static var alternativas: [String] {
@@ -326,58 +342,4 @@ struct PlanPausa: Equatable {
         if opciones.count > 4 { opciones = Array(opciones.prefix(2) + opciones.suffix(2)) }
         return PlanPausa(modo: modo, espera: espera, opciones: opciones)
     }
-}
-
-/// Ritmo de respiración: ciclos de unos 8 s que terminan justo con la cuenta regresiva.
-struct Respiracion {
-    let total: Double
-
-    var ciclo: Double { total / max(1, (total / 8).rounded()) }
-
-    func inhalando(_ t: Double) -> Bool {
-        t.truncatingRemainder(dividingBy: ciclo) < ciclo / 2
-    }
-
-    /// 0 = vacío, 1 = lleno.
-    func llenado(_ t: Double) -> Double {
-        let fase = t.truncatingRemainder(dividingBy: ciclo) / ciclo
-        return (1 - cos(fase * 2 * .pi)) / 2
-    }
-}
-
-// MARK: - Formatos
-
-func formatoMinutos(_ minutos: Int) -> String {
-    if minutos < 60 { return "\(minutos) min" }
-    let horas = minutos / 60
-    let resto = minutos % 60
-    return resto == 0 ? "\(horas) h" : "\(horas) h \(resto) min"
-}
-
-func formatoReloj(_ segundos: TimeInterval) -> String {
-    let total = max(0, Int(segundos.rounded(.up)))
-    let h = total / 3600
-    let m = (total % 3600) / 60
-    let s = total % 60
-    if h > 0 { return String(format: "%d:%02d:%02d", h, m, s) }
-    return String(format: "%02d:%02d", m, s)
-}
-
-/// 0 → «12 a. m.», 15 → «3 p. m.»
-func formatoHora(_ hora: Int) -> String {
-    let h = ((hora % 24) + 24) % 24
-    let doce = h % 12 == 0 ? 12 : h % 12
-    return "\(doce) \(h < 12 ? "a. m." : "p. m.")"
-}
-
-/// Fechas siempre en español, aunque el iPhone esté en inglés.
-func formatoFecha(_ fecha: Date, _ patron: String) -> String {
-    let f = DateFormatter()
-    f.locale = Locale(identifier: "es_DO")
-    f.dateFormat = patron
-    return f.string(from: fecha)
-}
-
-func plural(_ n: Int, _ uno: String, _ varios: String) -> String {
-    "\(n) \(n == 1 ? uno : varios)"
 }

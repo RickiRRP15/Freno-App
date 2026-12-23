@@ -76,27 +76,6 @@ struct SalirDeAppIntent: AppIntent {
     }
 }
 
-/// Inicia el modo enfoque desde Atajos, Siri o el botón de Acción del iPhone.
-struct IniciarEnfoqueIntent: LiveActivityIntent {
-    static let title: LocalizedStringResource = "Iniciar modo enfoque"
-    static let description = IntentDescription("Cierra tus apps frenadas durante los minutos que elijas.")
-
-    @Parameter(title: "Minutos", default: 25, inclusiveRange: (1, 240))
-    var minutos: Int
-
-    static var parameterSummary: some ParameterSummary {
-        Summary("Iniciar enfoque de \(\.$minutos) minutos")
-    }
-
-    init() {}
-
-    func perform() async throws -> some IntentResult & ProvidesDialog {
-        let duracion = max(1, minutos)
-        await MainActor.run { Store.shared.iniciarEnfoque(minutos: duracion) }
-        return .result(dialog: "Modo enfoque activado por \(duracion) minutos.")
-    }
-}
-
 /// Pone las acciones de Freno en Spotlight, Siri y el botón de Acción sin configurar nada.
 struct AtajosDeFreno: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {

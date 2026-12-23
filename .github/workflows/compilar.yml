@@ -1,0 +1,78 @@
+name: Compilar Freno
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  compilar:
+    name: Compilar Freno.ipa
+    runs-on: macos-26
+    timeout-minutes: 45
+
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Ver versión de Xcode
+        run: xcodebuild -version
+
+      - name: Instalar XcodeGen
+        run: brew install xcodegen
+
+      - name: Generar proyecto de Xcode
+        run: xcodegen generate
+
+      - name: Compilar (sin firmar)
+        run: |
+          set +e
+          xcodebuild \
+            -project Freno.xcodeproj \
+            -scheme Freno \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            clean build > build.log 2>&1
+          ESTADO=$?
+          grep -E "error:|warning: .*\.swift|\*\* BUILD" build.log || true
+          tail -n 40 build.log
+          exit $ESTADO
+
+      - name: Empaquetar .ipa
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/Freno.app Payload/
+          zip -qry Freno.ipa Payload
+          ls -lh Freno.ipa
+
+      - name: Guardar .ipa como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: Freno-ipa
+          path: Freno.ipa
+
+      - name: Publicar en Releases (para bajarlo desde el iPhone)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ultima-version --yes --cleanup-tag || true
+          gh release create ultima-version Freno.ipa \
+            --title "Freno · última versión" \
+            --notes "Compilación #${{ github.run_number }}. Descarga Freno.ipa e instálalo con AltStore."
+
+      - name: Guardar registro de compilación
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: registro-compilacion
+          path: build.log
+          if-no-files-found: ignore

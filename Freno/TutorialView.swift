@@ -1,223 +1,351 @@
 import SwiftUI
 
-struct PaginaTutorial {
-    let icono: String
-    let color: Color
-    let titulo: String
-    let texto: String
-    let puntos: [String]
-}
-
-extension PaginaTutorial {
-    static let todas: [PaginaTutorial] = [
-        PaginaTutorial(
-            icono: "hand.raised.fill",
-            color: Tema.acento,
-            titulo: "Bienvenido a Freno",
-            texto: "Freno pone una pausa entre tú y las apps que te roban tiempo. No te prohíbe nada: te hace decidir.",
-            puntos: [
-                "Respiras unos segundos antes de entrar.",
-                "Decides para qué entras y por cuánto tiempo.",
-                "Cada vez que dices «mejor no» sumas un freno."
-            ]
-        ),
-        PaginaTutorial(
-            icono: "timer",
-            color: Tema.rosa,
-            titulo: "Así funciona la pausa",
-            texto: "Cuando abres una app frenada, Freno aparece primero.",
-            puntos: [
-                "Ves una cuenta regresiva mientras respiras.",
-                "Al terminar eliges: abrir con un pase de unos minutos o «Mejor no».",
-                "Mientras el pase esté activo, la app abre directo.",
-                "Cuando se acaba el tiempo te llega un aviso."
-            ]
-        ),
-        PaginaTutorial(
-            icono: "bolt.circle.fill",
-            color: Tema.aviso,
-            titulo: "Conecta tus apps con Atajos",
-            texto: "Freno se entera de que abriste una app gracias a una automatización de Atajos. Se hace una vez por app.",
-            puntos: [
-                "Atajos → Automatización → + → App.",
-                "Elige la app, marca «Se abre» y «Ejecutar inmediatamente».",
-                "Añade la acción «Frenar app» de Freno y elige la misma app.",
-                "En la pestaña Apps tienes la guía completa, paso a paso."
-            ]
-        ),
-        PaginaTutorial(
-            icono: "moon.stars.fill",
-            color: Tema.aviso,
-            titulo: "Límites y modo noche",
-            texto: "Freno se pone más estricto cuando más lo necesitas.",
-            puntos: [
-                "Cada app tiene un límite de aperturas al día (cámbialo en Apps).",
-                "Si lo pasas, la pausa es más larga y los pases más cortos.",
-                "De noche (22:00 a 6:00) también se alarga la pausa. Lo cambias en Ajustes."
-            ]
-        ),
-        PaginaTutorial(
-            icono: "lock.fill",
-            color: Tema.acento,
-            titulo: "Modo enfoque",
-            texto: "Para cuando necesitas cero distracciones.",
-            puntos: [
-                "Desde Hoy inicias una sesión de 25, 50 o 90 minutos.",
-                "Mientras dure, tus apps frenadas no se abren.",
-                "También puedes iniciarlo desde Atajos o el botón de Acción de tu iPhone."
-            ]
-        ),
-        PaginaTutorial(
-            icono: "chart.bar.fill",
-            color: Tema.exito,
-            titulo: "Mira tu progreso",
-            texto: "Todo se guarda solo en tu iPhone.",
-            puntos: [
-                "Hoy: tus frenos, aperturas y el tiempo que te diste.",
-                "Progreso: tus últimos 7 y 30 días, y para qué entrabas.",
-                "Racha: días seguidos sin pasarte de tus límites.",
-                "Puedes repetir este tutorial cuando quieras en Ajustes."
-            ]
-        )
-    ]
-}
+// MARK: - Parte 1: cómo funciona, con demostraciones que se mueven solas
 
 struct TutorialView: View {
-    let alTerminar: () -> Void
+    let alSeguir: () -> Void
+    let alSaltar: () -> Void
 
     @State private var pagina = 0
-    private let paginas = PaginaTutorial.todas
 
-    private var esUltima: Bool { pagina == paginas.count - 1 }
+    private struct Pagina {
+        let titulo: String
+        let texto: String
+        let color: Color
+    }
+
+    private let paginas: [Pagina] = [
+        Pagina(titulo: "Freno te hace decidir",
+               texto: "No te prohíbe nada. Pone unos segundos entre tú y las apps que abres sin darte cuenta.",
+               color: Tema.acento),
+        Pagina(titulo: "Primero respiras",
+               texto: "Al abrir Instagram aparece esta pausa. El orbe crece y se encoge para marcarte el ritmo, y el teléfono vibra contigo.",
+               color: AppObjetivo.instagram.color),
+        Pagina(titulo: "Después eliges",
+               texto: "Dices para qué entras y por cuántos minutos. O tocas «Mejor no», y eso suma un freno.",
+               color: Tema.exito),
+        Pagina(titulo: "Tu tiempo, siempre a la vista",
+               texto: "Mientras dure tu pase, la cuenta corre en la isla dinámica. Cuando se acaba, se pone roja.",
+               color: Tema.rosa),
+        Pagina(titulo: "Conéctalo con Atajos",
+               texto: "El iPhone le avisa a Freno con una automatización de Atajos. Haces una por cada app; los pasos están en la pestaña Apps.",
+               color: Tema.aviso)
+    ]
 
     var body: some View {
         ZStack {
-            Tema.fondo.ignoresSafeArea()
-            RadialGradient(
-                colors: [paginas[pagina].color.opacity(0.28), .clear],
-                center: .top,
-                startRadius: 10,
-                endRadius: 520
-            )
-            .ignoresSafeArea()
-            .animation(.easeInOut(duration: 0.5), value: pagina)
-
+            FondoFreno(color: paginas[pagina].color, fuerza: 0.30)
+                .animation(.easeInOut(duration: 0.6), value: pagina)
             VStack(spacing: 0) {
                 HStack {
-                    Text("Freno")
-                        .font(.system(.headline, design: .rounded).weight(.heavy))
-                        .foregroundStyle(Tema.gradiente)
                     Spacer()
-                    if !esUltima {
-                        Button("Saltar") { alTerminar() }
-                            .font(.system(.subheadline, design: .rounded).weight(.semibold))
-                            .foregroundStyle(Tema.texto2)
-                    }
+                    Button("Saltar", action: alSaltar)
+                        .font(Tema.texto(.subheadline, .semibold))
+                        .foregroundStyle(Tema.texto2)
+                        .frame(minWidth: 60, minHeight: 44)
                 }
-                .padding(.horizontal, 24)
-                .padding(.top, 12)
+                .padding(.horizontal, 16)
 
                 TabView(selection: $pagina) {
-                    ForEach(paginas.indices, id: \.self) { indice in
-                        PaginaTutorialView(pagina: paginas[indice], numero: indice + 1, total: paginas.count)
-                            .tag(indice)
-                    }
+                    ForEach(paginas.indices, id: \.self) { i in vista(i).tag(i) }
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
 
-                indicador
-                    .padding(.bottom, 18)
+                indicador.padding(.bottom, 20)
 
-                HStack(spacing: 12) {
-                    if pagina > 0 {
-                        Button("Atrás") {
-                            withAnimation { pagina -= 1 }
-                        }
-                        .buttonStyle(EstiloBotonBorde(color: Tema.texto2))
-                        .frame(width: 120)
+                Button(pagina == paginas.count - 1 ? "Conocer la app" : "Siguiente") {
+                    if pagina == paginas.count - 1 {
+                        alSeguir()
+                    } else {
+                        withAnimation(.spring(response: 0.5, dampingFraction: 0.9)) { pagina += 1 }
                     }
-                    Button(esUltima ? "Empezar" : "Siguiente") {
-                        if esUltima {
-                            alTerminar()
-                        } else {
-                            withAnimation { pagina += 1 }
-                        }
-                    }
-                    .buttonStyle(EstiloBotonLleno(color: esUltima ? Tema.exito : Tema.acento))
                 }
+                .buttonStyle(EstiloBotonLleno(color: Tema.acento))
                 .padding(.horizontal, 24)
-                .padding(.bottom, 12)
+                .padding(.bottom, 10)
             }
         }
-        .preferredColorScheme(.dark)
         .sensoryFeedback(.selection, trigger: pagina)
+    }
+
+    private func vista(_ i: Int) -> some View {
+        VStack(spacing: 30) {
+            demo(i)
+                .frame(maxWidth: .infinity)
+                .frame(height: 300)
+            VStack(alignment: .leading, spacing: 10) {
+                Text(paginas[i].titulo).font(Tema.titulo(33))
+                Text(paginas[i].texto)
+                    .font(Tema.texto(.title3))
+                    .foregroundStyle(Tema.texto2)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, 28)
+    }
+
+    @ViewBuilder
+    private func demo(_ i: Int) -> some View {
+        switch i {
+        case 0: Orbe(color: Tema.acento, color2: Tema.rosa, llenado: 0.9, inquietud: 0.5, tamano: 290)
+        case 1: DemoRespirar()
+        case 2: DemoElegir()
+        case 3: DemoIsla(activa: pagina == 3)
+        default: DemoAtajos()
+        }
     }
 
     private var indicador: some View {
         HStack(spacing: 7) {
-            ForEach(paginas.indices, id: \.self) { indice in
+            ForEach(paginas.indices, id: \.self) { i in
                 Capsule()
-                    .fill(indice == pagina ? paginas[pagina].color : Color.white.opacity(0.2))
-                    .frame(width: indice == pagina ? 22 : 7, height: 7)
-                    .animation(.spring(response: 0.35, dampingFraction: 0.8), value: pagina)
+                    .fill(i == pagina ? Color.white : Color.white.opacity(0.22))
+                    .frame(width: i == pagina ? 24 : 7, height: 7)
+            }
+        }
+        .animation(.spring(response: 0.35, dampingFraction: 0.8), value: pagina)
+        .accessibilityLabel("Página \(pagina + 1) de \(paginas.count)")
+    }
+}
+
+private struct DemoRespirar: View {
+    private let ritmo = Respiracion(total: 8)
+
+    var body: some View {
+        TimelineView(.animation) { linea in
+            let t = linea.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 8)
+            ZStack {
+                Orbe(color: AppObjetivo.instagram.color, color2: Tema.noche, llenado: ritmo.llenado(t), tamano: 290)
+                Text(ritmo.inhalando(t) ? "Inhala" : "Exhala")
+                    .font(Tema.titulo(30))
+                    .foregroundStyle(.white)
+                    .shadow(color: .black.opacity(0.3), radius: 6)
             }
         }
     }
 }
 
-struct PaginaTutorialView: View {
-    let pagina: PaginaTutorial
-    let numero: Int
-    let total: Int
+private struct DemoElegir: View {
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1.6)) { linea in
+            let paso = Int(linea.date.timeIntervalSinceReferenceDate / 1.6) % 3
+            VStack(spacing: 10) {
+                HStack(spacing: 8) {
+                    muestra("Responder", "message.fill", paso == 0)
+                    muestra("Publicar", "square.and.arrow.up.fill", paso == 1)
+                }
+                HStack(spacing: 8) {
+                    muestra("2 min", nil, paso == 0)
+                    muestra("5 min", nil, paso == 1)
+                    muestra("10 min", nil, false)
+                }
+                Text("Mejor no")
+                    .font(Tema.texto(.headline, .bold))
+                    .foregroundStyle(.black)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 17)
+                    .background(Capsule().fill(Tema.exito.gradient))
+                    .scaleEffect(paso == 2 ? 1.05 : 1)
+                    .shadow(color: Tema.exito.opacity(paso == 2 ? 0.6 : 0), radius: 22)
+                    .padding(.top, 10)
+            }
+            .animation(.spring(response: 0.45, dampingFraction: 0.7), value: paso)
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func muestra(_ texto: String, _ icono: String?, _ si: Bool) -> some View {
+        Chip(texto: texto, icono: icono, seleccionado: si, color: icono == nil ? .white : Tema.aviso) {}
+            .allowsHitTesting(false)
+    }
+}
+
+/// Dibujo de la isla dinámica: cuenta atrás y luego se pone roja.
+private struct DemoIsla: View {
+    let activa: Bool
+    @State private var inicio = Date()
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                ZStack {
-                    Circle()
-                        .fill(pagina.color.opacity(0.16))
-                        .frame(width: 120, height: 120)
-                    Image(systemName: pagina.icono)
-                        .font(.system(size: 52, weight: .bold))
-                        .foregroundStyle(pagina.color)
-                        .symbolEffect(.bounce, value: numero)
+        TimelineView(.periodic(from: .now, by: 0.5)) { linea in
+            let t = Int(linea.date.timeIntervalSince(inicio)) % 9
+            let queda = max(0, 5 - t)
+            let vencido = queda == 0
+            let color = vencido ? Tema.rosa : AppObjetivo.instagram.color
+            VStack(spacing: 34) {
+                HStack {
+                    Image(systemName: vencido ? "hand.raised.fill" : "camera.fill")
+                    Spacer()
+                    Text("0:0\(queda)").monospacedDigit().contentTransition(.numericText(countsDown: true))
                 }
-                .frame(maxWidth: .infinity)
-                .padding(.top, 28)
-
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("Paso \(numero) de \(total)")
-                        .font(.system(.footnote, design: .rounded).weight(.semibold))
-                        .foregroundStyle(pagina.color)
-                    Text(pagina.titulo)
-                        .font(.system(size: 32, weight: .heavy, design: .rounded))
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(pagina.texto)
-                        .font(.system(.body, design: .rounded))
-                        .foregroundStyle(Tema.texto2)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-
-                VStack(alignment: .leading, spacing: 14) {
-                    ForEach(pagina.puntos, id: \.self) { punto in
-                        HStack(alignment: .top, spacing: 12) {
-                            Image(systemName: "checkmark.circle.fill")
-                                .foregroundStyle(pagina.color)
-                                .font(.body.weight(.semibold))
-                            Text(punto)
-                                .font(.system(.body, design: .rounded))
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                }
-                .padding(18)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Tema.tarjeta))
-                .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Tema.borde, lineWidth: 1))
+                .font(Tema.texto(.title3, .bold))
+                .foregroundStyle(color)
+                .padding(.horizontal, 22)
+                .frame(width: vencido ? 310 : 250, height: 62)
+                .background(Capsule().fill(.black))
+                .overlay(Capsule().strokeBorder(color.opacity(vencido ? 0.9 : 0.25), lineWidth: 2))
+                Text(vencido ? "Se acabó tu pase" : "Pase de Instagram")
+                    .font(Tema.texto(.headline, .semibold))
+                    .foregroundStyle(vencido ? Tema.rosa : Tema.texto2)
+                    .contentTransition(.opacity)
             }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 20)
+            .animation(.spring(response: 0.5, dampingFraction: 0.65), value: queda)
         }
-        .scrollIndicators(.hidden)
+        .onChange(of: activa) { _, si in if si { inicio = Date() } }
+        .accessibilityHidden(true)
+    }
+}
+
+private struct DemoAtajos: View {
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1.2)) { linea in
+            let paso = Int(linea.date.timeIntervalSinceReferenceDate / 1.2) % 4
+            HStack(spacing: 12) {
+                pieza(paso >= 0) { IconoApp(app: .instagram, tamano: 72) }
+                flecha(paso >= 1)
+                pieza(paso >= 1) {
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .fill(Tema.aviso.gradient)
+                        .frame(width: 72, height: 72)
+                        .overlay(Image(systemName: "bolt.fill").font(.system(size: 32, weight: .bold)).foregroundStyle(.black))
+                }
+                flecha(paso >= 2)
+                pieza(paso >= 2) { Orbe(color: Tema.acento, color2: Tema.rosa, llenado: 0.9, tamano: 92) }
+            }
+            .animation(.spring(response: 0.4, dampingFraction: 0.7), value: paso)
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func pieza<V: View>(_ encendida: Bool, @ViewBuilder _ vista: () -> V) -> some View {
+        vista().opacity(encendida ? 1 : 0.25).scaleEffect(encendida ? 1 : 0.88)
+    }
+
+    private func flecha(_ encendida: Bool) -> some View {
+        Image(systemName: "arrow.right")
+            .font(.title3.weight(.bold))
+            .foregroundStyle(.white.opacity(encendida ? 1 : 0.2))
+    }
+}
+
+// MARK: - Parte 2: recorrido por la interfaz real
+
+struct PasoRecorrido {
+    let parte: ParteGuia
+    let pestana: Pestana
+    let titulo: String
+    let texto: String
+
+    static let todos: [PasoRecorrido] = [
+        PasoRecorrido(parte: .resumen, pestana: .hoy, titulo: "Tu día en un vistazo",
+                      texto: "El orbe cuenta tus frenos. Está verde si vas bien, amarillo si te queda poco margen y rojo si te pasaste."),
+        PasoRecorrido(parte: .enfoque, pestana: .hoy, titulo: "Modo enfoque",
+                      texto: "Mientras corre, tus apps frenadas no abren. Para romperlo hay que dejar el botón presionado."),
+        PasoRecorrido(parte: .appsHoy, pestana: .hoy, titulo: "Tus apps y sus límites",
+                      texto: "Aquí ves cuántas veces entraste a cada una y cuánto queda de tu pase."),
+        PasoRecorrido(parte: .progreso, pestana: .progreso, titulo: "Tu progreso",
+                      texto: "El tiempo que no gastaste, tu hora más débil y tu racha. Toca una barra para ver ese día."),
+        PasoRecorrido(parte: .apps, pestana: .apps, titulo: "Conecta tus apps",
+                      texto: "Entra en cada app para ponerle límite y seguir los pasos de Atajos. Empieza por la que más te roba tiempo."),
+        PasoRecorrido(parte: .ajustes, pestana: .ajustes, titulo: "Ajústalo a ti",
+                      texto: "Cambia la duración de la pausa, el horario de noche y tus ideas para hacer en vez de entrar. Desde aquí repites este tutorial.")
+    ]
+}
+
+struct RecorridoView: View {
+    let alTerminar: () -> Void
+    @State private var router = Router.shared
+
+    private var indice: Int { min(router.pasoRecorrido ?? 0, PasoRecorrido.todos.count - 1) }
+    private var paso: PasoRecorrido { PasoRecorrido.todos[indice] }
+    private var ultimo: Bool { indice == PasoRecorrido.todos.count - 1 }
+
+    var body: some View {
+        GeometryReader { g in
+            let marco = hueco(en: g.size)
+            let abajo = marco.midY < g.size.height * 0.5
+            ZStack(alignment: abajo ? .bottom : .top) {
+                sombra(marco)
+                tarjeta
+                    .padding(.horizontal, 18)
+                    .padding(.top, 64)
+                    .padding(.bottom, 104)
+                    .id(indice)
+                    .transition(.opacity.combined(with: .scale(scale: 0.96)))
+            }
+            .animation(.spring(response: 0.5, dampingFraction: 0.86), value: marco)
+        }
+        .ignoresSafeArea()
+        .onAppear { router.pestana = paso.pestana }
+        .sensoryFeedback(.selection, trigger: indice)
+    }
+
+    /// Zona iluminada, recortada a lo que cabe en pantalla.
+    private func hueco(en area: CGSize) -> CGRect {
+        guard let marco = router.marcos[paso.parte], marco.width > 1 else { return .zero }
+        let visible = CGRect(x: 6, y: 50, width: area.width - 12, height: area.height - 140)
+        return marco.insetBy(dx: -8, dy: -8).intersection(visible)
+    }
+
+    private func sombra(_ marco: CGRect) -> some View {
+        let forma = RoundedRectangle(cornerRadius: 30, style: .continuous)
+        return Color.black.opacity(0.74)
+            .overlay {
+                if !marco.isNull && marco.height > 1 {
+                    forma
+                        .frame(width: marco.width, height: marco.height)
+                        .position(x: marco.midX, y: marco.midY)
+                        .blendMode(.destinationOut)
+                }
+            }
+            .compositingGroup()
+            .overlay {
+                if !marco.isNull && marco.height > 1 {
+                    forma
+                        .strokeBorder(Tema.acento, lineWidth: 2)
+                        .frame(width: marco.width, height: marco.height)
+                        .position(x: marco.midX, y: marco.midY)
+                }
+            }
+            .contentShape(Rectangle())
+            .onTapGesture { avanzar() }
+    }
+
+    private var tarjeta: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(paso.titulo).font(Tema.texto(.title2, .heavy))
+            Text(paso.texto)
+                .font(Tema.texto(.body))
+                .foregroundStyle(Color.white.opacity(0.8))
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 12) {
+                Text("\(indice + 1) de \(PasoRecorrido.todos.count)")
+                    .font(Tema.texto(.footnote, .semibold))
+                    .foregroundStyle(Tema.texto2)
+                Spacer()
+                if !ultimo {
+                    Button("Saltar", action: alTerminar)
+                        .font(Tema.texto(.subheadline, .semibold))
+                        .foregroundStyle(Tema.texto2)
+                        .frame(minHeight: 44)
+                }
+                Button(ultimo ? "Empezar" : "Siguiente") { avanzar() }
+                    .font(Tema.texto(.subheadline, .bold))
+                    .foregroundStyle(.black)
+                    .padding(.horizontal, 20)
+                    .frame(minHeight: 44)
+                    .background(Capsule().fill(Tema.acento.gradient))
+            }
+        }
+        .padding(20)
+        .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Color(red: 0.13, green: 0.12, blue: 0.16)))
+        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(Tema.borde, lineWidth: 1))
+    }
+
+    private func avanzar() {
+        guard !ultimo else { return alTerminar() }
+        let siguiente = indice + 1
+        router.pestana = PasoRecorrido.todos[siguiente].pestana
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.86)) { router.pasoRecorrido = siguiente }
     }
 }

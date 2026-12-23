@@ -1,49 +1,44 @@
-import UIKit
 import SwiftUI
+import UIKit
 
 struct AppsView: View {
     @AppStorage(K.appsActivas) private var activasRaw = ""
 
-    private var activas: [AppObjetivo] { Ajustes.parse(activasRaw) }
-
     var body: some View {
+        let activas = Ajustes.parse(activasRaw)
+        let resto = AppObjetivo.allCases.filter { !activas.contains($0) }
         NavigationStack {
             List {
                 Section {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Elige qué apps frenar")
-                            .font(.system(.title3, design: .rounded).weight(.bold))
-                        Text("Activa una app, ajusta su límite diario y crea su automatización en Atajos. Sin la automatización, Freno no se entera de que la abriste.")
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Elige qué apps frenar").font(Tema.texto(.title3, .bold))
+                        Text("Toca una app, ponle su límite y conéctala con Atajos. Sin esa conexión Freno no se entera de que la abriste.")
                             .font(.subheadline)
                             .foregroundStyle(Tema.texto2)
                     }
                     .padding(.vertical, 6)
+                    .parteGuia(.apps)
                 }
                 .listRowBackground(Tema.tarjeta)
 
-                Section("Apps") {
-                    ForEach(AppObjetivo.allCases) { app in
-                        NavigationLink {
-                            AppDetalleView(app: app)
-                        } label: {
-                            FilaApp(app: app, activa: activas.contains(app))
-                        }
-                    }
+                if !activas.isEmpty {
+                    Section("Frenadas") { ForEach(activas) { fila($0, activa: true) } }
+                        .listRowBackground(Tema.tarjeta)
                 }
-                .listRowBackground(Tema.tarjeta)
-
-                Section {
-                    NavigationLink {
-                        GuiaAtajosView(app: nil)
-                    } label: {
-                        Label("Guía completa de Atajos", systemImage: "list.number")
-                    }
-                }
-                .listRowBackground(Tema.tarjeta)
+                Section(activas.isEmpty ? "Apps" : "Las demás") { ForEach(resto) { fila($0, activa: false) } }
+                    .listRowBackground(Tema.tarjeta)
             }
             .scrollContentBackground(.hidden)
-            .background(Tema.fondo.ignoresSafeArea())
+            .background(FondoFreno())
             .navigationTitle("Apps")
+        }
+    }
+
+    private func fila(_ app: AppObjetivo, activa: Bool) -> some View {
+        NavigationLink {
+            AppDetalleView(app: app)
+        } label: {
+            FilaApp(app: app, activa: activa)
         }
     }
 }
@@ -61,14 +56,14 @@ struct FilaApp: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            IconoApp(app: app, tamano: 38)
-                .opacity(activa ? 1 : 0.45)
+            IconoApp(app: app, tamano: 38).saturation(activa ? 1 : 0.35).opacity(activa ? 1 : 0.7)
             VStack(alignment: .leading, spacing: 2) {
-                Text(app.nombre)
-                    .font(.system(.body, design: .rounded).weight(.semibold))
-                Text(activa ? "Frenada · límite \(limite) al día" : "Sin frenar")
-                    .font(.caption)
-                    .foregroundStyle(activa ? Tema.exito : Tema.texto2)
+                Text(app.nombre).font(Tema.texto(.body, .semibold))
+                if activa {
+                    Text("Límite: \(plural(limite, "apertura", "aperturas")) al día")
+                        .font(.caption)
+                        .foregroundStyle(Tema.exito)
+                }
             }
         }
         .padding(.vertical, 2)
@@ -81,6 +76,7 @@ struct AppDetalleView: View {
     let app: AppObjetivo
     @State private var store = Store.shared
     @AppStorage(K.appsActivas) private var activasRaw = ""
+    @AppStorage(K.salidasConectadas) private var salidasRaw = ""
     @AppStorage private var limite: Int
 
     init(app: AppObjetivo) {
@@ -100,91 +96,113 @@ struct AppDetalleView: View {
     }
 
     var body: some View {
+        let midiendo = Ajustes.parse(salidasRaw).contains(app)
         List {
             Section {
                 HStack(spacing: 14) {
                     IconoApp(app: app, tamano: 56)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(app.nombre)
-                            .font(.system(.title2, design: .rounded).weight(.bold))
-                        Text("Hoy: \(store.aperturasHoy(app)) aperturas · \(store.hoy.frenos[app.rawValue] ?? 0) frenos")
-                            .font(.caption)
+                        Text(app.nombre).font(Tema.texto(.title2, .bold))
+                        Text("Hoy: \(plural(store.aperturasHoy(app), "apertura", "aperturas")), \(plural(store.hoy.frenos[app.rawValue] ?? 0, "freno", "frenos"))")
+                            .font(.subheadline)
                             .foregroundStyle(Tema.texto2)
                     }
                 }
                 .padding(.vertical, 6)
-                Toggle("Frenar esta app", isOn: activa)
-                    .tint(Tema.exito)
-            }
-            .listRowBackground(Tema.tarjeta)
-
-            Section {
+                Toggle("Contarla en mis límites", isOn: activa).tint(Tema.exito)
                 Stepper(value: $limite, in: 1...50) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Límite diario: \(limite) aperturas")
-                        Text("Después del límite la pausa dura más y solo puedes darte pases cortos.")
+                        Text("Límite: \(plural(limite, "apertura", "aperturas")) al día")
+                        Text("Al pasarlo, la pausa dura más y los pases son de 5 min o menos.")
                             .font(.caption)
                             .foregroundStyle(Tema.texto2)
                     }
                 }
-            } header: {
-                Text("Límite")
+                Button {
+                    withAnimation { Router.shared.probarPausa(app) }
+                } label: {
+                    Label("Probar la pausa", systemImage: "play.fill")
+                }
+            }
+            .listRowBackground(Tema.tarjeta)
+
+            Section("Conectar con Atajos") {
+                PasosAtajos(app: app, tipo: .abrir)
+                BotonAtajos()
             }
             .listRowBackground(Tema.tarjeta)
 
             Section {
-                PasosAtajos(nombreApp: app.nombre)
-                Button {
-                    if let url = URL(string: "shortcuts://") { UIApplication.shared.open(url) }
+                DisclosureGroup {
+                    PasosAtajos(app: app, tipo: .cerrar)
                 } label: {
-                    Label("Abrir Atajos", systemImage: "arrow.up.forward.app")
+                    VStack(alignment: .leading, spacing: 2) {
+                        Label(
+                            midiendo ? "Midiendo tu tiempo real" : "Medir el tiempo real (opcional)",
+                            systemImage: midiendo ? "checkmark.circle.fill" : "stopwatch"
+                        )
+                        .foregroundStyle(midiendo ? Tema.exito : .white)
+                        Text("Una segunda automatización, para cuando cierras la app. Así Freno sabe cuánto duraste de verdad y te insiste si te pasas del pase.")
+                            .font(.caption)
+                            .foregroundStyle(Tema.texto2)
+                    }
                 }
-                Button {
-                    Router.shared.mostrarPausa(app, prueba: true)
-                } label: {
-                    Label("Probar la pausa de \(app.nombre)", systemImage: "play.circle")
-                }
-            } header: {
-                Text("Automatización")
             }
             .listRowBackground(Tema.tarjeta)
         }
         .scrollContentBackground(.hidden)
-        .background(Tema.fondo.ignoresSafeArea())
+        .background(FondoFreno(color: app.color))
         .navigationTitle(app.nombre)
         .navigationBarTitleDisplayMode(.inline)
     }
 }
 
+struct BotonAtajos: View {
+    var body: some View {
+        Button {
+            if let url = URL(string: "shortcuts://") { UIApplication.shared.open(url) }
+        } label: {
+            Label("Abrir Atajos", systemImage: "arrow.up.forward.app")
+        }
+    }
+}
+
 // MARK: - Guía de Atajos
 
+/// Los pasos nombran los botones en el idioma en que está el iPhone, porque así aparecen en Atajos.
 struct PasosAtajos: View {
-    let nombreApp: String
+    enum Tipo { case abrir, cerrar }
+
+    let app: AppObjetivo?
+    let tipo: Tipo
 
     private var pasos: [String] {
-        [
-            "Abre la app **Atajos** y entra en la pestaña **Automatización**.",
-            "Toca **+** (o **Nueva automatización**).",
-            "Elige **App**.",
-            "Toca **Elegir**, selecciona **\(nombreApp)** y deja marcado solo **Se abre**.",
-            "Marca **Ejecutar inmediatamente** y desactiva **Notificar al ejecutar**. Toca **Siguiente**.",
-            "Toca **Nueva automatización en blanco** y luego **Añadir acción**.",
-            "Busca **Freno** y elige la acción **Frenar app**.",
-            "En la acción, toca **App** y elige **\(nombreApp)**. Toca **OK**. ¡Listo!"
+        let es = Ajustes.iphoneEnEspanol
+        let nombre = app.map { $0 == .otra ? "la app" : $0.nombre } ?? "la app"
+        let evento = tipo == .abrir
+            ? (es ? "Se abre" : "Is Opened")
+            : (es ? "Se cierra" : "Is Closed")
+        let quitar = tipo == .cerrar ? " Quita **\(es ? "Se abre" : "Is Opened")**." : ""
+        return [
+            "Abre \(es ? "**Atajos**" : "**Shortcuts**") y toca **\(es ? "Automatización" : "Automation")** abajo.",
+            "Toca **+** y elige **App**.",
+            "En **\(es ? "Seleccionar" : "Choose")**, marca **\(nombre)**. Deja marcado **\(evento)**.\(quitar)",
+            "Marca **\(es ? "Ejecutar inmediatamente" : "Run Immediately")** y toca **\(es ? "Siguiente" : "Next")**.",
+            "Busca **Freno** y elige la acción **\(tipo == .abrir ? "Frenar app" : "Salí de la app")**. Si te pregunta antes, toca **\(es ? "Nueva automatización vacía" : "New Blank Automation")**.",
+            "En la acción, toca **App** y elige **\(nombre == "la app" ? "la misma app" : nombre)**. Confirma arriba a la derecha."
         ]
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             ForEach(Array(pasos.enumerated()), id: \.offset) { indice, paso in
-                HStack(alignment: .top, spacing: 12) {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Text("\(indice + 1)")
-                        .font(.system(.subheadline, design: .rounded).weight(.heavy))
-                        .foregroundStyle(Color.black)
-                        .frame(width: 26, height: 26)
-                        .background(Circle().fill(Tema.acento))
+                        .font(Tema.texto(.headline, .heavy))
+                        .foregroundStyle(Tema.acento)
+                        .frame(width: 18)
                     Text(LocalizedStringKey(paso))
-                        .font(.system(.subheadline, design: .rounded))
+                        .font(Tema.texto(.subheadline))
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -198,35 +216,22 @@ struct GuiaAtajosView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Conecta \(app?.nombre ?? "tus apps")").font(Tema.titulo(30))
+                    Text("Atajos le avisa a Freno cada vez que abres la app. Se hace una sola vez por app.")
+                        .font(Tema.texto(.body))
+                        .foregroundStyle(Tema.texto2)
+                }
+                Tarjeta { PasosAtajos(app: app, tipo: .abrir) }
                 Tarjeta {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Image(systemName: "bolt.circle.fill")
-                            .font(.system(size: 40))
-                            .foregroundStyle(Tema.gradiente)
-                        Text("Conecta Freno con Atajos")
-                            .font(.system(.title2, design: .rounded).weight(.heavy))
-                        Text("Atajos avisa a Freno cada vez que abres una app. Si tienes un pase activo, la app abre directo; si no, aparece la pausa. Haz esto una vez por cada app que quieras frenar.")
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Para comprobarlo").font(Tema.texto(.headline, .bold))
+                        Text("Sal de Freno y abre \(app?.nombre ?? "la app"): debe aparecer la pausa. Si el iPhone te pide permiso la primera vez, acéptalo.")
                             .font(.subheadline)
                             .foregroundStyle(Tema.texto2)
                     }
                 }
-
-                Tarjeta {
-                    PasosAtajos(nombreApp: app?.nombre ?? "la app (por ejemplo, Instagram)")
-                }
-
-                Tarjeta {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Label("Consejos", systemImage: "lightbulb.fill")
-                            .font(.system(.headline, design: .rounded))
-                            .foregroundStyle(Tema.aviso)
-                        Text("• Crea una automatización separada para cada app.\n• Si la primera vez iOS te pide permiso para que Freno se abra, tócale **Permitir**.\n• Para probar, cierra Freno y abre la app: debe aparecer la pausa.\n• Puedes poner la acción **Iniciar modo enfoque** en el botón de Acción de tu iPhone.")
-                            .font(.subheadline)
-                            .foregroundStyle(Tema.texto2)
-                    }
-                }
-
                 Button {
                     if let url = URL(string: "shortcuts://") { UIApplication.shared.open(url) }
                 } label: {
@@ -237,8 +242,7 @@ struct GuiaAtajosView: View {
             .padding(16)
         }
         .scrollIndicators(.hidden)
-        .background(Tema.fondo.ignoresSafeArea())
-        .navigationTitle("Guía de Atajos")
+        .background(FondoFreno())
         .navigationBarTitleDisplayMode(.inline)
     }
 }

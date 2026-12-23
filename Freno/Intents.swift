@@ -1,7 +1,8 @@
 import AppIntents
 import Foundation
+import UIKit
 
-/// Acción de Atajos que se pone en la automatización «Cuando se abre Instagram».
+/// Acción de Atajos para la automatización «Cuando se abre Instagram».
 /// Corre en segundo plano: si tienes un pase vigente deja pasar la app;
 /// si no, trae Freno al frente y muestra la pausa (iOS 26).
 struct FrenarAppIntent: AppIntent {
@@ -25,28 +26,62 @@ struct FrenarAppIntent: AppIntent {
 
     func perform() async throws -> some IntentResult {
         let objetivo = app
-        let dejarPasar = await MainActor.run { Store.shared.debePasarSinPausa(objetivo) }
-        if dejarPasar {
-            return .result()
+        let dejarPasar = await MainActor.run {
+            let pasa = Store.shared.debePasarSinPausa(objetivo)
+            if pasa { Store.shared.entrar(objetivo) }
+            return pasa
         }
+        if dejarPasar { return .result() }
+
+        // La pausa se prepara antes de venir al frente: así Freno abre ya en ella, sin parpadeo.
+        await MainActor.run { Router.shared.prepararPausa(objetivo) }
 
         if systemContext.currentMode.canContinueInForeground {
-            try? await continueInForeground(alwaysConfirm: false)
+            do {
+                try await continueInForeground(alwaysConfirm: false)
+            } catch {
+                // iOS no dejó traer Freno al frente. Si de verdad se quedó atrás, no dejamos
+                // una pausa vieja esperando para cuando abras Freno más tarde.
+                try? await Task.sleep(for: .milliseconds(600))
+                let atras = await MainActor.run { UIApplication.shared.applicationState == .background }
+                if atras {
+                    await MainActor.run { Router.shared.descartarPausa() }
+                    return .result()
+                }
+            }
         }
-
-        await MainActor.run {
-            Router.shared.mostrarPausa(objetivo)
-        }
+        await MainActor.run { Router.shared.confirmarPausa(objetivo) }
         return .result()
     }
 }
 
-/// Acción para iniciar el modo enfoque desde Atajos o el botón de Acción del iPhone.
-struct IniciarEnfoqueIntent: AppIntent {
-    static let title: LocalizedStringResource = "Iniciar modo enfoque"
-    static let description = IntentDescription("Bloquea con Freno las apps frenadas durante los minutos que elijas.")
+/// Acción opcional para la automatización «Cuando se cierra Instagram»: mide el tiempo real.
+struct SalirDeAppIntent: AppIntent {
+    static let title: LocalizedStringResource = "Salí de la app"
+    static let description = IntentDescription("Le dice a Freno que cerraste una app, para medir cuánto tiempo la usaste de verdad. Ponla en una automatización del tipo «Cuando se cierra Instagram».")
 
-    @Parameter(title: "Minutos", default: 25)
+    @Parameter(title: "App")
+    var app: AppObjetivo
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Salí de \(\.$app)")
+    }
+
+    init() {}
+
+    func perform() async throws -> some IntentResult {
+        let objetivo = app
+        await MainActor.run { Store.shared.salir(objetivo) }
+        return .result()
+    }
+}
+
+/// Inicia el modo enfoque desde Atajos, Siri o el botón de Acción del iPhone.
+struct IniciarEnfoqueIntent: LiveActivityIntent {
+    static let title: LocalizedStringResource = "Iniciar modo enfoque"
+    static let description = IntentDescription("Cierra tus apps frenadas durante los minutos que elijas.")
+
+    @Parameter(title: "Minutos", default: 25, inclusiveRange: (1, 240))
     var minutos: Int
 
     static var parameterSummary: some ParameterSummary {
@@ -62,15 +97,17 @@ struct IniciarEnfoqueIntent: AppIntent {
     }
 }
 
-/// Acción para terminar el modo enfoque.
-struct TerminarEnfoqueIntent: AppIntent {
-    static let title: LocalizedStringResource = "Terminar modo enfoque"
-    static let description = IntentDescription("Termina la sesión de enfoque de Freno.")
-
-    init() {}
-
-    func perform() async throws -> some IntentResult & ProvidesDialog {
-        await MainActor.run { Store.shared.terminarEnfoque() }
-        return .result(dialog: "Modo enfoque terminado.")
+/// Pone las acciones de Freno en Spotlight, Siri y el botón de Acción sin configurar nada.
+struct AtajosDeFreno: AppShortcutsProvider {
+    static var appShortcuts: [AppShortcut] {
+        AppShortcut(
+            intent: IniciarEnfoqueIntent(),
+            phrases: [
+                "Iniciar enfoque con \(.applicationName)",
+                "Modo enfoque con \(.applicationName)"
+            ],
+            shortTitle: "Iniciar enfoque",
+            systemImageName: "scope"
+        )
     }
 }

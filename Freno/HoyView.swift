@@ -2,6 +2,7 @@ import SwiftUI
 
 struct HoyView: View {
     @State private var store = Store.shared
+    @State private var router = Router.shared
     @AppStorage(K.nombre) private var nombre = "Ricky"
     @AppStorage(K.appsActivas) private var appsActivasRaw = ""
 
@@ -9,48 +10,92 @@ struct HoyView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    encabezado
-                    resumen
-                    EnfoqueCard()
-                    if activas.isEmpty {
-                        tarjetaConfigurar
-                    } else {
-                        appsDeHoy
+            ScrollViewReader { lector in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 18) {
+                        encabezado
+                        resumen.parteGuia(.resumen)
+                        EnfoqueCard().parteGuia(.enfoque)
+                        Group {
+                            if activas.isEmpty { tarjetaConfigurar } else { appsDeHoy }
+                        }
+                        .parteGuia(.appsHoy)
+                        racha
                     }
-                    racha
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 32)
                 }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 32)
+                .scrollIndicators(.hidden)
+                .onChange(of: router.pasoRecorrido) { _, paso in
+                    guard let paso, let parte = PasoRecorrido.todos[safe: paso]?.parte else { return }
+                    withAnimation(.easeInOut(duration: 0.4)) { lector.scrollTo(parte, anchor: .center) }
+                }
             }
-            .scrollIndicators(.hidden)
-            .background(Tema.fondo.ignoresSafeArea())
+            .background(FondoFreno(color: colorDia))
             .toolbar(.hidden, for: .navigationBar)
         }
     }
 
+    // MARK: Estado del día
+
+    /// Parte del límite diario que ya gastaste, sumando todas las apps activas.
+    private var gastado: Double {
+        let tope = activas.reduce(0) { $0 + Ajustes.limite($1) }
+        guard tope > 0 else { return 0 }
+        return Double(activas.reduce(0) { $0 + store.aperturasHoy($1) }) / Double(tope)
+    }
+
+    private var algunaPasada: Bool {
+        activas.contains { store.aperturasHoy($0) > Ajustes.limite($0) }
+    }
+
+    private var colorDia: Color {
+        if algunaPasada { return Tema.rosa }
+        return gastado > 0.7 ? Tema.aviso : Tema.exito
+    }
+
+    private var colorDia2: Color {
+        if algunaPasada { return Tema.acento }
+        return gastado > 0.7 ? Tema.acento : Tema.exito2
+    }
+
+    private var fraseDia: String {
+        let hoy = store.hoy
+        if algunaPasada { return "Te pasaste en una app. Mañana arrancas de cero." }
+        if gastado > 0.7 { return "Te queda poco margen por hoy." }
+        if hoy.totalIntentos == 0 { return "Todo tranquilo por ahora." }
+        return hoy.totalFrenos >= hoy.totalAperturas ? "Vas ganando: frenas más de lo que entras." : "Vas dentro de tus límites."
+    }
+
     private var saludo: String {
-        let hora = Calendar.current.component(.hour, from: Date())
-        switch hora {
+        switch Calendar.current.component(.hour, from: Date()) {
         case 5..<12: return "Buenos días"
         case 12..<19: return "Buenas tardes"
         default: return "Buenas noches"
         }
     }
 
+    // MARK: Partes
+
     private var encabezado: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(Date().formatted(.dateTime.weekday(.wide).day().month(.wide)).capitalized)
-                .font(.system(.subheadline, design: .rounded).weight(.medium))
-                .foregroundStyle(Tema.texto2)
-            Text("\(saludo), \(nombre)")
-                .font(.system(size: 32, weight: .heavy, design: .rounded))
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(formatoFecha(Date(), "EEEE d 'de' MMMM").prefix(1).uppercased()
+                     + formatoFecha(Date(), "EEEE d 'de' MMMM").dropFirst())
+                    .font(Tema.texto(.subheadline, .medium))
+                    .foregroundStyle(Tema.texto2)
+                Text("\(saludo), \(nombre)")
+                    .font(Tema.titulo(30))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            Spacer(minLength: 8)
             if Ajustes.esHorarioNoche() {
-                EtiquetaModo(texto: "Modo noche activo", icono: "moon.fill", color: Tema.aviso)
-                    .padding(.top, 2)
+                Image(systemName: "moon.fill")
+                    .foregroundStyle(Tema.noche)
+                    .padding(10)
+                    .background(Circle().fill(Tema.noche.opacity(0.16)))
+                    .accessibilityLabel("Modo noche activo")
             }
         }
         .padding(.top, 14)
@@ -58,42 +103,46 @@ struct HoyView: View {
 
     private var resumen: some View {
         let hoy = store.hoy
-        return Tarjeta {
-            VStack(alignment: .leading, spacing: 18) {
-                HStack(alignment: .center, spacing: 14) {
+        return VStack(spacing: 16) {
+            ZStack {
+                Orbe(
+                    color: colorDia, color2: colorDia2,
+                    llenado: 0.7, inquietud: 0.25 + 0.75 * min(1, gastado), tamano: 230
+                )
+                VStack(spacing: -4) {
                     Text("\(hoy.totalFrenos)")
-                        .font(.system(size: 66, weight: .black, design: .rounded))
-                        .foregroundStyle(Tema.exito)
-                        .contentTransition(.numericText())
+                        .font(.system(size: 76, weight: .black, design: .rounded))
                         .monospacedDigit()
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(hoy.totalFrenos == 1 ? "freno hoy" : "frenos hoy")
-                            .font(.system(.title3, design: .rounded).weight(.bold))
-                        Text("Veces que dijiste «mejor no»")
-                            .font(.caption)
-                            .foregroundStyle(Tema.texto2)
-                    }
-                    Spacer(minLength: 0)
+                        .contentTransition(.numericText())
+                    Text(hoy.totalFrenos == 1 ? "freno hoy" : "frenos hoy")
+                        .font(Tema.texto(.headline, .bold))
                 }
-                HStack(spacing: 8) {
-                    MiniDato(valor: "\(hoy.totalAperturas)", titulo: "Aperturas", color: Tema.acento)
-                    MiniDato(valor: formatoMinutos(hoy.totalMinutos), titulo: "Tiempo dado", color: Tema.aviso)
-                    MiniDato(valor: hoy.tasaTexto, titulo: "Tasa de freno", color: Tema.exito)
-                }
+                .foregroundStyle(.white)
+                .shadow(color: .black.opacity(0.35), radius: 8, y: 2)
+                .accessibilityElement(children: .combine)
             }
+            .frame(maxWidth: .infinity)
+
+            Text(fraseDia)
+                .font(Tema.texto(.headline, .semibold))
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+
+            HStack(spacing: 12) {
+                Dato(valor: "\(hoy.totalAperturas)", titulo: hoy.totalAperturas == 1 ? "apertura" : "aperturas")
+                Dato(valor: formatoMinutos(hoy.totalMinutos), titulo: "en esas apps")
+                Dato(valor: "~\(formatoMinutos(store.minutosRecuperados(hoy)))", titulo: "que no gastaste", color: Tema.exito)
+            }
+            .padding(.horizontal, 6)
         }
+        .padding(.bottom, 6)
     }
 
     private var appsDeHoy: some View {
         Tarjeta {
-            VStack(alignment: .leading, spacing: 14) {
-                TituloSeccion(texto: "Tus apps hoy")
-                ForEach(activas) { app in
-                    FilaAppHoy(app: app)
-                    if app != activas.last {
-                        Divider().overlay(Tema.borde)
-                    }
-                }
+            VStack(alignment: .leading, spacing: 18) {
+                TituloSeccion(texto: "Tus apps")
+                ForEach(activas) { app in FilaAppHoy(app: app) }
             }
         }
     }
@@ -101,26 +150,22 @@ struct HoyView: View {
     private var tarjetaConfigurar: some View {
         Tarjeta {
             VStack(alignment: .leading, spacing: 14) {
-                Image(systemName: "bolt.circle.fill")
-                    .font(.system(size: 34))
-                    .foregroundStyle(Tema.gradiente)
-                Text("Conecta tu primera app")
-                    .font(.system(.title3, design: .rounded).weight(.bold))
-                Text("Para que Freno aparezca cuando abres Instagram (o la que quieras), crea una automatización en Atajos. Toma un minuto.")
+                Text("Conecta tu primera app").font(Tema.texto(.title3, .bold))
+                Text("Freno aparece cuando abres Instagram, o la que quieras, gracias a una automatización de Atajos. Se hace una vez y toma un minuto.")
                     .font(.subheadline)
                     .foregroundStyle(Tema.texto2)
                 NavigationLink {
                     GuiaAtajosView(app: .instagram)
                 } label: {
-                    Label("Ver la guía paso a paso", systemImage: "list.number")
+                    Label("Ver los pasos", systemImage: "list.number")
                 }
                 .buttonStyle(EstiloBotonLleno(color: Tema.acento))
                 Button {
-                    Router.shared.mostrarPausa(.instagram, prueba: true)
+                    withAnimation { Router.shared.probarPausa(.instagram) }
                 } label: {
-                    Label("Probar cómo se ve la pausa", systemImage: "play.circle")
+                    Label("Probar la pausa", systemImage: "play.fill")
                 }
-                .buttonStyle(EstiloBotonBorde(color: Tema.acento))
+                .buttonStyle(EstiloBotonCristal())
             }
         }
     }
@@ -128,22 +173,27 @@ struct HoyView: View {
     private var racha: some View {
         let dias = store.racha
         return Tarjeta {
-            HStack(spacing: 14) {
+            HStack(spacing: 16) {
                 Image(systemName: "flame.fill")
-                    .font(.system(size: 34))
-                    .foregroundStyle(dias > 0 ? Tema.acento : Tema.texto2)
-                    .symbolEffect(.pulse, isActive: dias > 0)
+                    .font(.system(size: 36))
+                    .foregroundStyle(dias > 0 ? AnyShapeStyle(Tema.gradiente) : AnyShapeStyle(Tema.texto2))
+                    .symbolEffect(.breathe, isActive: dias > 0)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(dias == 1 ? "1 día de racha" : "\(dias) días de racha")
-                        .font(.system(.title3, design: .rounded).weight(.bold))
-                    Text("Días seguidos sin pasarte de tus límites")
+                    Text(dias == 0 ? "Sin racha todavía" : plural(dias, "día de racha", "días de racha"))
+                        .font(Tema.texto(.title3, .bold))
+                    Text(store.mejorRacha > dias
+                         ? "Tu mejor marca: \(plural(store.mejorRacha, "día", "días"))"
+                         : "Días seguidos sin pasarte de tus límites")
                         .font(.caption)
                         .foregroundStyle(Tema.texto2)
                 }
-                Spacer(minLength: 0)
             }
         }
     }
+}
+
+extension Array {
+    subscript(safe i: Int) -> Element? { indices.contains(i) ? self[i] : nil }
 }
 
 // MARK: - Fila de app
@@ -163,31 +213,44 @@ struct FilaAppHoy: View {
         let tope = max(1, limite)
         let pasado = aperturas >= tope
         HStack(spacing: 12) {
-            IconoApp(app: app, tamano: 42)
+            IconoApp(app: app, tamano: 44)
             VStack(alignment: .leading, spacing: 7) {
                 HStack {
-                    Text(app.nombre)
-                        .font(.system(.body, design: .rounded).weight(.semibold))
+                    Text(app.nombre).font(Tema.texto(.body, .semibold))
                     Spacer()
-                    Text("\(aperturas)/\(tope)")
-                        .font(.system(.subheadline, design: .rounded).weight(.semibold))
-                        .monospacedDigit()
-                        .foregroundStyle(pasado ? Tema.rosa : Tema.texto2)
-                }
-                ProgressView(value: min(1, Double(aperturas) / Double(tope)))
-                    .tint(pasado ? Tema.rosa : app.color)
-                if let pase = store.paseActivo(app) {
-                    HStack(spacing: 4) {
-                        Image(systemName: "ticket.fill")
-                        Text("Pase activo:")
-                        Text(timerInterval: Date()...pase, countsDown: true)
+                    if let pase = store.paseActivo(app) {
+                        Label {
+                            Text(timerInterval: min(Date(), pase)...pase, countsDown: true).monospacedDigit()
+                        } icon: {
+                            Image(systemName: "timer")
+                        }
+                        .font(Tema.texto(.subheadline, .semibold))
+                        .foregroundStyle(Tema.aviso)
+                    } else {
+                        Text("\(aperturas) de \(tope)")
+                            .font(Tema.texto(.subheadline, .semibold))
                             .monospacedDigit()
+                            .foregroundStyle(pasado ? Tema.rosa : Tema.texto2)
                     }
-                    .font(.caption)
-                    .foregroundStyle(Tema.aviso)
                 }
+                barra(parte: min(1, Double(aperturas) / Double(tope)), color: pasado ? Tema.rosa : app.color)
             }
         }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func barra(parte: Double, color: Color) -> some View {
+        Capsule()
+            .fill(Color.white.opacity(0.08))
+            .frame(height: 7)
+            .overlay(alignment: .leading) {
+                GeometryReader { g in
+                    Capsule()
+                        .fill(color.gradient)
+                        .frame(width: parte > 0 ? max(7, g.size.width * parte) : 0)
+                        .animation(.spring(response: 0.6, dampingFraction: 0.8), value: parte)
+                }
+            }
     }
 }
 
@@ -195,73 +258,53 @@ struct FilaAppHoy: View {
 
 struct EnfoqueCard: View {
     @State private var store = Store.shared
-    @State private var minutos = 25
-    @State private var confirmarFin = false
+    @AppStorage("enfoqueMinutos") private var minutos = 25
 
     var body: some View {
         Tarjeta {
-            if store.enfoqueActivo, let fin = store.enfoqueFin {
+            if let fin = store.enfoqueFin {
                 activo(fin: fin)
             } else {
                 inactivo
             }
         }
-        .confirmationDialog("¿Terminar el modo enfoque?", isPresented: $confirmarFin, titleVisibility: .visible) {
-            Button("Terminar enfoque", role: .destructive) { store.terminarEnfoque() }
-            Button("Seguir enfocado", role: .cancel) {}
-        }
+        .animation(.spring(response: 0.45, dampingFraction: 0.85), value: store.enfoqueFin)
     }
 
     private func activo(fin: Date) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
-            TimelineView(.periodic(from: .now, by: 1)) { contexto in
-                let inicio = store.enfoqueInicio ?? fin.addingTimeInterval(-1500)
-                let duracion = max(1, fin.timeIntervalSince(inicio))
-                let queda = max(0, fin.timeIntervalSince(contexto.date))
-                HStack(spacing: 18) {
-                    ZStack {
-                        Circle()
-                            .stroke(Color.white.opacity(0.08), lineWidth: 9)
-                        Circle()
-                            .trim(from: 0, to: queda / duracion)
-                            .stroke(Tema.gradiente, style: StrokeStyle(lineWidth: 9, lineCap: .round))
-                            .rotationEffect(.degrees(-90))
-                        Image(systemName: queda > 0 ? "lock.fill" : "checkmark")
-                            .font(.title3.weight(.bold))
-                            .foregroundStyle(queda > 0 ? Tema.acento : Tema.exito)
-                    }
-                    .frame(width: 80, height: 80)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(queda > 0 ? "Modo enfoque" : "¡Enfoque completado!")
-                            .font(.system(.headline, design: .rounded))
-                        Text(formatoReloj(queda))
-                            .font(.system(size: 34, weight: .heavy, design: .rounded))
-                            .monospacedDigit()
-                        Text("Termina a las \(fin.formatted(date: .omitted, time: .shortened))")
-                            .font(.caption)
-                            .foregroundStyle(Tema.texto2)
-                    }
-                    Spacer(minLength: 0)
+        VStack(spacing: 16) {
+            HStack(spacing: 18) {
+                AnilloEnfoque(inicio: store.enfoqueInicio ?? fin, fin: fin, grosor: 9) { queda in
+                    Image(systemName: queda > 0 ? "lock.fill" : "checkmark")
+                        .font(.title2.weight(.bold))
+                        .foregroundStyle(queda > 0 ? Tema.acento : Tema.exito)
+                        .contentTransition(.symbolEffect(.replace))
                 }
+                .frame(width: 84, height: 84)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Modo enfoque").font(Tema.texto(.headline, .bold))
+                    TimelineView(.periodic(from: .now, by: 1)) { linea in
+                        Text(formatoReloj(max(0, fin.timeIntervalSince(linea.date))))
+                            .font(Tema.titulo(36))
+                            .monospacedDigit()
+                    }
+                    Text("Tus apps frenadas no abren")
+                        .font(.caption)
+                        .foregroundStyle(Tema.texto2)
+                }
+                Spacer(minLength: 0)
             }
-            Button("Terminar antes") { confirmarFin = true }
-                .buttonStyle(EstiloBotonBorde(color: Tema.texto2))
+            BotonMantener(texto: "Mantén presionado para terminar", segundos: 3) { store.terminarEnfoque() }
         }
     }
 
     private var inactivo: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 12) {
-                Image(systemName: "scope")
-                    .font(.system(size: 28, weight: .bold))
-                    .foregroundStyle(Tema.acento)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("Modo enfoque")
-                        .font(.system(.title3, design: .rounded).weight(.bold))
-                    Text("Tus apps frenadas quedan cerradas hasta que termine.")
-                        .font(.caption)
-                        .foregroundStyle(Tema.texto2)
-                }
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Modo enfoque").font(Tema.texto(.title3, .bold))
+                Text("Tus apps frenadas no abren hasta que termine.")
+                    .font(.subheadline)
+                    .foregroundStyle(Tema.texto2)
             }
             HStack(spacing: 8) {
                 ForEach([25, 50, 90], id: \.self) { m in
@@ -271,9 +314,10 @@ struct EnfoqueCard: View {
             Button {
                 store.iniciarEnfoque(minutos: minutos)
             } label: {
-                Label("Iniciar \(minutos) min", systemImage: "play.fill")
+                Label("Empezar", systemImage: "play.fill")
             }
             .buttonStyle(EstiloBotonLleno(color: Tema.acento))
         }
+        .sensoryFeedback(.success, trigger: store.enfoqueFin) { _, nuevo in nuevo != nil }
     }
 }

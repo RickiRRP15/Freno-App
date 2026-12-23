@@ -3,76 +3,87 @@ name: Compilar Freno
 on:
   push:
     branches: [main]
+    paths-ignore: ["**.md"]
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: compilar
+  cancel-in-progress: true
 
 jobs:
   compilar:
     name: Compilar Freno.ipa
     runs-on: macos-26
     timeout-minutes: 45
-
     steps:
-      - name: Descargar código
-        uses: actions/checkout@v4
-
-      - name: Ver versión de Xcode
-        run: xcodebuild -version
-
-      - name: Instalar XcodeGen
-        run: brew install xcodegen
+      - uses: actions/checkout@v4
 
       - name: Generar proyecto de Xcode
-        run: xcodegen generate
+        run: |
+          xcodebuild -version
+          brew install xcodegen
+          xcodegen generate
 
-      - name: Compilar (sin firmar)
+      - name: Compilar para iPhone (sin firmar)
         run: |
           set +e
-          xcodebuild \
-            -project Freno.xcodeproj \
-            -scheme Freno \
-            -configuration Release \
-            -sdk iphoneos \
-            -destination 'generic/platform=iOS' \
-            -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
-            clean build > build.log 2>&1
+          xcodebuild -project Freno.xcodeproj -scheme Freno -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} build > build.log 2>&1
           ESTADO=$?
-          grep -E "error:|warning: .*\.swift|\*\* BUILD" build.log || true
-          tail -n 40 build.log
+          grep -E "\.swift:[0-9]+:[0-9]+: (error|warning)|^error:|\*\* BUILD" build.log | sort -u
           exit $ESTADO
 
       - name: Empaquetar .ipa
         run: |
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/Freno.app Payload/
+          ls Payload/Freno.app Payload/Freno.app/PlugIns
           zip -qry Freno.ipa Payload
           ls -lh Freno.ipa
 
-      - name: Guardar .ipa como artefacto
-        uses: actions/upload-artifact@v4
-        with:
-          name: Freno-ipa
-          path: Freno.ipa
-
-      - name: Publicar en Releases (para bajarlo desde el iPhone)
+      - name: Publicar en Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete ultima-version --yes --cleanup-tag || true
-          gh release create ultima-version Freno.ipa \
-            --title "Freno · última versión" \
-            --notes "Compilación #${{ github.run_number }}. Descarga Freno.ipa e instálalo con AltStore."
+          gh release create ultima-version Freno.ipa --target "$GITHUB_SHA" \
+            --title "Freno, última versión" \
+            --notes "Compilación ${{ github.run_number }}. Descarga Freno.ipa e instálalo con AltStore."
 
-      - name: Guardar registro de compilación
+  capturas:
+    name: Capturas en el simulador
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compilar para el simulador
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          set +e
+          xcodebuild -project Freno.xcodeproj -scheme Freno -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            ARCHS=arm64 CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="-" build > sim.log 2>&1
+          ESTADO=$?
+          grep -E "\.swift:[0-9]+:[0-9]+: error|^error:|\*\* BUILD" sim.log | sort -u
+          exit $ESTADO
+
+      - name: Tomar capturas
+        run: bash herramientas/capturas.sh
+
+      - name: Subir capturas a la rama «capturas»
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: registro-compilacion
-          path: build.log
-          if-no-files-found: ignore
+        run: |
+          [ -d capturas ] || exit 0
+          cd capturas
+          git init -q -b capturas
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A && git commit -qm "Capturas de la compilación ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" capturas

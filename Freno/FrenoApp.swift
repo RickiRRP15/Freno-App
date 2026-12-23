@@ -8,6 +8,9 @@ struct FrenoApp: App {
 
     init() {
         Ajustes.registrar()
+        #if DEBUG
+        Demo.preparar()
+        #endif
     }
 
     var body: some Scene {
@@ -43,83 +46,98 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
 struct RootView: View {
     @State private var router = Router.shared
     @State private var store = Store.shared
-    @State private var mostrarTutorial = false
     @AppStorage(K.tutorialVisto) private var tutorialVisto = ""
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         ZStack {
-            PestanasPrincipales()
+            Pestanas(router: router)
 
+            if router.pasoRecorrido != nil && router.pausa == nil {
+                RecorridoView { terminarTutorial() }
+                    .transition(.opacity)
+                    .zIndex(1)
+            }
+
+            if router.mostrarTutorial && router.pausa == nil {
+                TutorialView(
+                    alSeguir: {
+                        withAnimation(.easeInOut(duration: 0.35)) {
+                            router.mostrarTutorial = false
+                            router.pestana = .hoy
+                            router.pasoRecorrido = 0
+                        }
+                    },
+                    alSaltar: { terminarTutorial() }
+                )
+                .transition(.opacity)
+                .zIndex(2)
+            }
+
+            // La pausa siempre va por encima de todo.
             if let solicitud = router.pausa {
                 PausaView(solicitud: solicitud) {
-                    withAnimation(.easeInOut(duration: 0.25)) {
-                        router.pausa = nil
+                    if router.pausa?.id == solicitud.id {
+                        withAnimation(.easeInOut(duration: 0.3)) { router.pausa = nil }
                     }
                 }
                 .id(solicitud.id)
                 .transition(.opacity)
-                .zIndex(1)
+                .zIndex(3)
             }
         }
-        .animation(.easeInOut(duration: 0.25), value: router.pausa)
-        .fullScreenCover(isPresented: $mostrarTutorial) {
-            TutorialView {
-                tutorialVisto = Ajustes.versionApp
-                mostrarTutorial = false
-                Task { await Notificaciones.pedirPermiso() }
-            }
-        }
-        .onAppear {
+        .onChange(of: scenePhase, initial: true) { _, fase in
+            guard fase == .active else { return }
             store.refrescar()
-            if tutorialVisto != Ajustes.versionApp && router.pausa == nil {
-                mostrarTutorial = true
+            if tutorialVisto != Ajustes.versionApp && router.pausa == nil && router.pasoRecorrido == nil {
+                router.mostrarTutorial = true
             }
         }
-        .onChange(of: router.pausa) { _, nueva in
-            // La pausa siempre tiene prioridad sobre el tutorial.
-            if nueva != nil { mostrarTutorial = false }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
+            store.refrescar()
         }
-        .onChange(of: scenePhase) { _, fase in
-            if fase == .active { store.refrescar() }
+        .onOpenURL { abrirEnlace($0) }
+    }
+
+    private func terminarTutorial() {
+        tutorialVisto = Ajustes.versionApp
+        withAnimation(.easeInOut(duration: 0.3)) {
+            router.mostrarTutorial = false
+            router.pasoRecorrido = nil
+            router.pestana = .hoy
         }
-        .onOpenURL { url in
-            abrirEnlace(url)
-        }
+        Task { await Notificaciones.pedirPermiso() }
     }
 
     /// freno://pausa?app=instagram  ·  freno://prueba?app=instagram
     private func abrirEnlace(_ url: URL) {
         guard url.scheme == "freno" else { return }
         let componentes = URLComponents(url: url, resolvingAgainstBaseURL: false)
-        let nombre = componentes?.queryItems?.first(where: { $0.name == "app" })?.value ?? "instagram"
+        let nombre = componentes?.queryItems?.first(where: { $0.name == "app" })?.value ?? ""
         let app = AppObjetivo(rawValue: nombre) ?? .instagram
         switch url.host {
         case "pausa":
-            if !store.debePasarSinPausa(app) { router.mostrarPausa(app) }
+            guard !store.debePasarSinPausa(app) else { return }
+            router.prepararPausa(app)
+            router.confirmarPausa(app)
         case "prueba":
-            router.mostrarPausa(app, prueba: true)
+            router.probarPausa(app)
         default:
             break
         }
     }
 }
 
-struct PestanasPrincipales: View {
+private struct Pestanas: View {
+    @Bindable var router: Router
+
     var body: some View {
-        TabView {
-            Tab("Hoy", systemImage: "hand.raised.fill") {
-                HoyView()
-            }
-            Tab("Progreso", systemImage: "chart.bar.fill") {
-                ProgresoView()
-            }
-            Tab("Apps", systemImage: "square.grid.2x2.fill") {
-                AppsView()
-            }
-            Tab("Ajustes", systemImage: "gearshape.fill") {
-                AjustesView()
-            }
+        TabView(selection: $router.pestana) {
+            Tab("Hoy", systemImage: "hand.raised.fill", value: Pestana.hoy) { HoyView() }
+            Tab("Progreso", systemImage: "chart.bar.fill", value: Pestana.progreso) { ProgresoView() }
+            Tab("Apps", systemImage: "square.grid.2x2.fill", value: Pestana.apps) { AppsView() }
+            Tab("Ajustes", systemImage: "gearshape.fill", value: Pestana.ajustes) { AjustesView() }
         }
+        .tabBarMinimizeBehavior(.onScrollDown)
     }
 }

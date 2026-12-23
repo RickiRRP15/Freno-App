@@ -4,45 +4,66 @@ import UserNotifications
 enum Notificaciones {
     @discardableResult
     static func pedirPermiso() async -> Bool {
-        let centro = UNUserNotificationCenter.current()
-        do {
-            return try await centro.requestAuthorization(options: [.alert, .sound, .badge])
-        } catch {
-            return false
-        }
+        (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
+    }
+
+    private static func ids(_ app: AppObjetivo) -> [String] {
+        (0..<3).map { "fin.\(app.rawValue).\($0)" }
     }
 
     static func programarFin(app: AppObjetivo, fecha: Date) {
-        let centro = UNUserNotificationCenter.current()
-        let id = "fin.\(app.rawValue)"
-        centro.removePendingNotificationRequests(withIdentifiers: [id])
+        cancelarFin(app: app)
         guard Ajustes.avisarFin else { return }
 
-        let contenido = UNMutableNotificationContent()
-        contenido.title = "Se acabó tu tiempo en \(app.nombre)"
-        contenido.body = "Lo que ibas a hacer, ¿ya lo hiciste? Cierra y sigue con lo tuyo."
-        contenido.sound = .default
+        programar(
+            id: ids(app)[0], fecha: fecha,
+            titulo: "Se acabó tu pase de \(app.nombre)",
+            cuerpo: "Lo que ibas a hacer, ¿ya lo hiciste? Cierra y sigue con lo tuyo."
+        )
+        // Insistir solo tiene sentido si Freno se entera de cuándo sales; si no, molestaría de más.
+        guard Ajustes.salidasConectadas.contains(app) else { return }
+        programar(
+            id: ids(app)[1], fecha: fecha.addingTimeInterval(3 * 60),
+            titulo: "Sigues en \(app.nombre)",
+            cuerpo: "Ya vas 3 minutos por encima de lo que te diste."
+        )
+        programar(
+            id: ids(app)[2], fecha: fecha.addingTimeInterval(8 * 60),
+            titulo: "8 minutos de más en \(app.nombre)",
+            cuerpo: "Este es un buen momento para salir."
+        )
+    }
 
-        let segundos = max(1, fecha.timeIntervalSinceNow)
-        let disparador = UNTimeIntervalNotificationTrigger(timeInterval: segundos, repeats: false)
-        centro.add(UNNotificationRequest(identifier: id, content: contenido, trigger: disparador), withCompletionHandler: nil)
+    static func cancelarFin(app: AppObjetivo) {
+        let centro = UNUserNotificationCenter.current()
+        centro.removePendingNotificationRequests(withIdentifiers: ids(app))
+        centro.removeDeliveredNotifications(withIdentifiers: ids(app))
     }
 
     static func programarFinEnfoque(fecha: Date, minutos: Int) {
-        let centro = UNUserNotificationCenter.current()
-        centro.removePendingNotificationRequests(withIdentifiers: ["fin.enfoque"])
-
-        let contenido = UNMutableNotificationContent()
-        contenido.title = "¡Enfoque completado!"
-        contenido.body = "Terminaste tus \(minutos) minutos de enfoque. Buen trabajo."
-        contenido.sound = .default
-
-        let segundos = max(1, fecha.timeIntervalSinceNow)
-        let disparador = UNTimeIntervalNotificationTrigger(timeInterval: segundos, repeats: false)
-        centro.add(UNNotificationRequest(identifier: "fin.enfoque", content: contenido, trigger: disparador), withCompletionHandler: nil)
+        cancelarEnfoque()
+        programar(
+            id: "fin.enfoque", fecha: fecha,
+            titulo: "¡Enfoque completado!",
+            cuerpo: "Terminaste \(formatoMinutos(minutos)) sin distracciones."
+        )
     }
 
     static func cancelarEnfoque() {
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["fin.enfoque"])
+    }
+
+    private static func programar(id: String, fecha: Date, titulo: String, cuerpo: String) {
+        let contenido = UNMutableNotificationContent()
+        contenido.title = titulo
+        contenido.body = cuerpo
+        contenido.sound = .default
+        let disparador = UNTimeIntervalNotificationTrigger(
+            timeInterval: max(1, fecha.timeIntervalSinceNow), repeats: false
+        )
+        UNUserNotificationCenter.current().add(
+            UNNotificationRequest(identifier: id, content: contenido, trigger: disparador),
+            withCompletionHandler: nil
+        )
     }
 }

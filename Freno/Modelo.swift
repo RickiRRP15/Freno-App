@@ -239,6 +239,7 @@ enum Ajustes {
     static var pedirMotivo: Bool { d.bool(forKey: K.pedirMotivo) }
     static var vibrar: Bool { d.bool(forKey: K.vibrar) }
     static var irAInicio: Bool { d.bool(forKey: K.irAInicio) }
+    static var respirarAntes: Bool { d.bool(forKey: K.respirarAntes) }
 
     static var tecnica: TecnicaEnfoque { TecnicaEnfoque(rawValue: d.string(forKey: K.tecnica) ?? "") ?? .pomodoro }
 

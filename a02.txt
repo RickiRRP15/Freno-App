@@ -1,0 +1,66 @@
+Attributes: Application, 0x103d7b560, pid: 17502, label: 'Shortcuts'
+Element subtree:
+ →Application, 0x103d7b560, pid: 17502, label: 'Shortcuts'
+    Window (Main), 0x103d79800, {{0.0, 0.0}, {393.0, 852.0}}
+      Other, 0x103d7ab00, {{0.0, 0.0}, {393.0, 852.0}}
+        Other, 0x103d7bce0, {{0.0, 0.0}, {393.0, 852.0}}
+          Other, 0x103d7a6e0, {{0.0, 0.0}, {393.0, 852.0}}
+            Other, 0x103d7c100, {{0.0, 0.0}, {393.0, 852.0}}
+              Other, 0x103d7c520, {{0.0, 0.0}, {393.0, 852.0}}
+                Other, 0x103d58e20, {{0.0, 0.0}, {393.0, 852.0}}
+                  Other, 0x103d78740, {{0.0, 0.0}, {393.0, 852.0}}
+                    Other, 0x103d78b60, {{0.0, 0.0}, {393.0, 852.0}}
+                      Other, 0x103d78f80, {{0.0, 0.0}, {393.0, 852.0}}
+                        Other, 0x103d79be0, {{0.0, 0.0}, {393.0, 852.0}}
+                          NavigationBar, 0x103d793a0, {{0.0, 59.0}, {393.0, 106.0}}, identifier: 'Automation'
+                            StaticText, 0x103d7c940, {{16.0, 116.7}, {185.0, 40.7}}, label: 'Automation'
+                          Other, 0x103d7d5e0, {{0.0, 0.0}, {393.0, 852.0}}
+                            Other, 0x103d7d700, {{0.0, 0.0}, {393.0, 852.0}}
+                              Other, 0x103d7d820, {{0.0, 0.0}, {393.0, 852.0}}
+                                Other, 0x103d7d940, {{0.0, 0.0}, {393.0, 852.0}}
+                                  Other, 0x103d7da60, {{0.0, 0.0}, {393.0, 852.0}}
+                                    Other, 0x103d7db80, {{0.0, 0.0}, {393.0, 852.0}}
+                                      Image, 0x103d7dca0, {{174.7, 374.0}, {43.7, 53.7}}, label: 'custom.sparkles'
+                                      StaticText, 0x103d7ddc0, {{114.0, 374.0}, {165.0, 99.2}}, label: 'No Automations'
+                                      StaticText, 0x103d7dee0, {{81.2, 476.2}, {230.7, 18.0}}, label: 'Make shortcuts run automatically.'
+                                      Button, 0x103d7e000, {{110.7, 514.3}, {171.7, 50.3}}, label: 'New Automation'
+                          Other, 0x103d7e120, {{0.0, 0.0}, {393.0, 852.0}}
+                            Other, 0x103d7e240, {{0.0, 0.0}, {393.0, 852.0}}
+                    Other, 0x103d7e360, {{0.0, 769.0}, {393.0, 83.0}}
+                      Other, 0x103d7e480, {{0.0, 0.0}, {393.0, 852.0}}
+                        TabBar, 0x103d7e5a0, {{0.0, 769.0}, {393.0, 83.0}}, label: 'Tab Bar'
+                          Other, 0x103d7e6c0, {{56.0, 769.0}, {282.0, 62.0}}
+                            Other, 0x103d7e7e0, {{56.0, 769.0}, {96.7, 54.0}}
+                            Other, 0x103d7e900, {{56.0, 769.0}, {282.0, 62.0}}
+                              Button, 0x103d7ea20, {{60.0, 773.0}, {96.7, 54.0}}, label: 'Library'
+                                Image, 0x103d7eb40, {{93.0, 778.0}, {30.0, 31.3}}, identifier: 'rectangle.stack.fill', label: 'Album'
+                              Button, 0x103d7ec60, {{148.7, 773.0}, {96.7, 54.0}}, label: 'Automation', Selected
+                                Image, 0x103d7ed80, {{183.7, 779.0}, {27.3, 27.7}}, identifier: 'deskclock.fill', label: 'deskclock.fill'
+                              Button, 0x103d7eea0, {{237.3, 773.0}, {96.7, 54.0}}, label: 'Gallery'
+                                Image, 0x103d7efc0, {{272.3, 780.3}, {27.0, 25.0}}, identifier: 'square.grid.2x2.fill', label: 'grid 2x2'
+                            Other, 0x103d7f0e0, {{148.7, 773.0}, {96.7, 54.0}}
+                              Other, 0x103d7f200, {{148.7, 773.0}, {96.7, 54.0}}
+                                Other, 0x103d7f320, {{148.7, 773.0}, {96.7, 54.0}}
+                                Other, 0x103d7f440, {{148.7, 773.0}, {96.7, 54.0}}
+                                  Other, 0x103d7f560, {{148.7, 773.0}, {96.7, 54.0}}
+                                    Other, 0x103d7f680, {{148.7, 773.0}, {96.7, 54.0}}
+                                      Other, 0x103d7f7a0, {{148.7, 773.0}, {96.7, 54.0}}
+                                    Other, 0x103d7f8c0, {{148.7, 773.0}, {96.7, 54.0}}
+                                  Other, 0x103d7f9e0, {{148.7, 773.0}, {96.7, 54.0}}
+                      Other, 0x103d7fb00, {{0.0, 769.0}, {393.0, 83.0}}
+                        Other, 0x103d7fc20, {{0.0, 769.0}, {393.0, 83.0}}
+                          Other, 0x103d7fd40, {{0.0, 769.0}, {393.0, 83.0}}
+                            Other, 0x103d7fe60, {{0.0, 769.0}, {393.0, 83.0}}
+                              Other, 0x103d7ff80, {{0.0, 769.0}, {393.0, 83.0}}
+                                Other, 0x103d800a0, {{0.0, 769.0}, {393.0, 83.0}}
+                            Other, 0x103d801c0, {{0.0, 769.0}, {393.0, 83.0}}
+                              Other, 0x103d802e0, {{0.0, 769.0}, {393.0, 83.0}}
+              Other, 0x103d80400, {{0.0, 0.0}, {393.0, 852.0}}
+                Other, 0x103d80520, {{0.0, 0.0}, {393.0, 852.0}}
+Path to element:
+ →Application, 0x103d7b560, pid: 17502, label: 'Shortcuts'
+Query chain:
+ →Find: Application 'com.apple.shortcuts'
+  Output: {
+    Application, 0x103ce1640, pid: 17502, label: 'Shortcuts'
+  }

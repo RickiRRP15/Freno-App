@@ -1,0 +1,197 @@
+Attributes: Application, 0x103dae770, pid: 17502, label: 'Shortcuts'
+Element subtree:
+ →Application, 0x103dae770, pid: 17502, label: 'Shortcuts'
+    Window (Main), 0x103daf790, {{0.0, 0.0}, {393.0, 852.0}}
+      Other, 0x103dbca70, {{0.0, 0.0}, {393.0, 852.0}}
+        Other, 0x103d9bda0, {{0.0, 0.0}, {393.0, 852.0}}
+          Other, 0x103dc75f0, {{-393.0, -852.0}, {1179.0, 2556.0}}
+          Other, 0x103dae560, {{0.0, 0.0}, {393.0, 852.0}}
+            Other, 0x103d9c1c0, {{0.0, 0.0}, {393.0, 852.0}}
+              Other, 0x103d847a0, {{0.0, 0.0}, {393.0, 852.0}}
+                Other, 0x103dcceb0, {{0.0, 0.0}, {393.0, 852.0}}
+                  Other, 0x103d9cc20, {{0.0, 0.0}, {393.0, 852.0}}
+                    Other, 0x103d8b750, {{0.0, 0.0}, {393.0, 852.0}}
+                      Other, 0x103d857a0, {{0.0, 0.0}, {393.0, 852.0}}
+                        Other, 0x103d8a6a0, {{0.0, 0.0}, {393.0, 852.0}}
+                          NavigationBar, 0x103d7a6e0, {{0.0, 59.0}, {393.0, 106.0}}, identifier: 'Automation'
+                            StaticText, 0x103d8e5f0, {{16.0, 116.7}, {185.0, 40.7}}, label: 'Automation'
+                          Other, 0x103d7c520, {{0.0, 0.0}, {393.0, 852.0}}
+                            Other, 0x103d7ebe0, {{0.0, 0.0}, {393.0, 852.0}}
+                              Other, 0x103d9aee0, {{0.0, 0.0}, {393.0, 852.0}}
+                                Other, 0x103d7e7c0, {{0.0, 0.0}, {393.0, 852.0}}
+                                  Other, 0x103dbb9d0, {{0.0, 0.0}, {393.0, 852.0}}
+                                    Other, 0x103d8d150, {{0.0, 0.0}, {393.0, 852.0}}
+                                      Image, 0x103c99550, {{174.7, 374.0}, {43.7, 53.7}}, label: 'custom.sparkles'
+                                      StaticText, 0x103c987c0, {{114.0, 374.0}, {165.0, 99.2}}, label: 'No Automations'
+                                      StaticText, 0x103c9d9d0, {{81.2, 476.2}, {230.7, 18.0}}, label: 'Make shortcuts run automatically.'
+                                      Button, 0x103c9a630, {{110.7, 514.3}, {171.7, 50.3}}, label: 'New Automation'
+                          Other, 0x103c98ea0, {{0.0, 0.0}, {393.0, 852.0}}
+                            Other, 0x103c991f0, {{0.0, 0.0}, {393.0, 852.0}}
+                    Other, 0x103c698c0, {{0.0, 769.0}, {393.0, 83.0}}
+                      Other, 0x103c7b900, {{0.0, 0.0}, {393.0, 852.0}}
+                        TabBar, 0x103c998a0, {{0.0, 769.0}, {393.0, 83.0}}, label: 'Tab Bar'
+                          Other, 0x103c9c1b0, {{56.0, 769.0}, {282.0, 62.0}}
+                            Other, 0x103cd0ed0, {{56.0, 769.0}, {96.7, 54.0}}
+                            Other, 0x103cbdc80, {{56.0, 769.0}, {282.0, 62.0}}
+                              Button, 0x103ccfdb0, {{60.0, 773.0}, {96.7, 54.0}}, label: 'Library'
+                                Image, 0x103cce870, {{93.0, 778.0}, {30.0, 31.3}}, identifier: 'rectangle.stack.fill', label: 'Album'
+                              Button, 0x103cc4fb0, {{148.7, 773.0}, {96.7, 54.0}}, label: 'Automation', Selected
+                                Image, 0x103cc68b0, {{183.7, 779.0}, {27.3, 27.7}}, identifier: 'deskclock.fill', label: 'deskclock.fill'
+                              Button, 0x103cd3140, {{237.3, 773.0}, {96.7, 54.0}}, label: 'Gallery'
+                                Image, 0x103cd2db0, {{272.3, 780.3}, {27.0, 25.0}}, identifier: 'square.grid.2x2.fill', label: 'grid 2x2'
+                            Other, 0x103cd2360, {{148.7, 773.0}, {96.7, 54.0}}
+                              Other, 0x103cc5d70, {{148.7, 773.0}, {96.7, 54.0}}
+                                Other, 0x103cbd560, {{148.7, 773.0}, {96.7, 54.0}}
+                                Other, 0x103cc1170, {{148.7, 773.0}, {96.7, 54.0}}
+                                  Other, 0x103cbe020, {{148.7, 773.0}, {96.7, 54.0}}
+                                    Other, 0x103ccfa20, {{148.7, 773.0}, {96.7, 54.0}}
+                                      Other, 0x103cc7650, {{148.7, 773.0}, {96.7, 54.0}}
+                                    Other, 0x103cd2a60, {{148.7, 773.0}, {96.7, 54.0}}
+                                  Other, 0x103cd3820, {{148.7, 773.0}, {96.7, 54.0}}
+                      Other, 0x103ccf320, {{0.0, 769.0}, {393.0, 83.0}}
+                        Other, 0x103d78f80, {{0.0, 769.0}, {393.0, 83.0}}
+                          Other, 0x103dcca90, {{0.0, 769.0}, {393.0, 83.0}}
+                            Other, 0x103d8d990, {{0.0, 769.0}, {393.0, 83.0}}
+                              Other, 0x103d8ee30, {{0.0, 769.0}, {393.0, 83.0}}
+                                Other, 0x103d8f250, {{0.0, 769.0}, {393.0, 83.0}}
+              Other, 0x103cc0710, {{0.0, 0.0}, {393.0, 852.0}}
+                Other, 0x103ccef90, {{0.0, 0.0}, {393.0, 852.0}}
+      Other, 0x103cd0130, {{0.0, 0.0}, {393.0, 852.0}}
+        Other, 0x103c7f2f0, {{-393.0, -852.0}, {1179.0, 2556.0}}
+        Other, 0x103c81c50, {{0.0, 59.0}, {393.0, 793.0}}
+          Other, 0x103c7f650, {{0.0, 59.0}, {393.0, 793.0}}
+            Other, 0x103c80450, {{0.0, 59.0}, {393.0, 793.0}}
+              Other, 0x103c7f9f0, {{0.0, 59.0}, {393.0, 793.0}}
+                NavigationBar, 0x103c807a0, {{0.0, 75.0}, {393.0, 147.0}}, identifier: 'When “Contacts” is opened'
+                  Button, 0x103c800d0, {{16.0, 75.0}, {44.0, 44.0}}, identifier: 'BackButton', label: 'Back'
+                  StaticText, 0x103cc88a0, {{16.0, 132.7}, {280.7, 81.7}}, label: 'When “Contacts” is opened'
+                Other, 0x103c82300, {{0.0, 59.0}, {393.0, 793.0}}
+                  Other, 0x103c81fa0, {{0.0, 59.0}, {393.0, 793.0}}
+                    Other, 0x103c80ec0, {{0.0, 59.0}, {393.0, 793.0}}
+                      Other, 0x103ccb190, {{0.0, 59.0}, {393.0, 793.0}}
+                        CollectionView, 0x103bec0a0, {{0.0, 59.0}, {393.0, 793.0}}
+                          Other, 0x103b99480, {{0.0, 59.0}, {393.0, 793.0}}
+                            Other, 0x103b998a0, {{0.0, 59.0}, {393.0, 124.8}}
+                            Other, 0x103b99cc0, {{0.0, 711.2}, {393.0, 140.8}}
+                          Other, 0x103b9a0e0, {{0.0, 59.0}, {393.0, 793.0}}
+                            Other, 0x103b9a500, {{0.0, 711.2}, {393.0, 140.8}}
+                              Image, 0x103dbdef0, {{-120.0, 716.0}, {633.0, 272.0}}, identifier: 'AdditionalDimmingOverlay'
+                              Other, 0x103dbdad0, {{0.0, 711.2}, {393.0, 140.8}}
+                                Other, 0x103d84bc0, {{0.0, 711.2}, {393.0, 140.8}}
+                              Other, 0x103dbd6b0, {{0.0, 711.2}, {393.0, 140.8}}
+                                Other, 0x103dc0110, {{0.0, 711.2}, {393.0, 140.8}}
+                                Other, 0x103d79be0, {{0.0, 711.2}, {393.0, 140.8}}
+                          Other, 0x103d8cd30, {{16.0, 222.0}, {361.0, 42.0}}
+                            Other, 0x103d9c800, {{16.0, 222.0}, {361.0, 42.0}}
+                              Other, 0x103d71d90, {{16.0, 222.0}, {361.0, 42.0}}
+                                Button, 0x103d7db40, {{26.3, 228.0}, {150.0, 24.0}}, label: 'Get Started'
+                                  Image, 0x103d80120, {{26.3, 228.0}, {13.7, 23.7}}, identifier: 'lightbulb', label: 'lightbulb'
+                                  StaticText, 0x103daeaf0, {{54.0, 228.0}, {106.0, 24.0}}, label: 'Get Started'
+                                  Image, 0x103daff90, {{168.0, 233.0}, {8.3, 14.3}}, identifier: 'chevron.forward', label: 'Forward'
+                          ScrollView, 0x103d8c910, {{16.0, 264.0}, {361.0, 128.0}}
+                            Cell, 0x103c89e40, {{16.0, 264.0}, {163.0, 112.0}}
+                              Other, 0x103cca720, {{16.0, 264.0}, {163.0, 112.0}}
+                                Other, 0x103d8aac0, {{16.0, 264.0}, {163.0, 112.0}}
+                                  Button, 0x103db24b0, {{16.0, 264.0}, {163.0, 112.0}}, label: 'Create New Shortcut'
+                                    Image, 0x103d8ddb0, {{34.0, 274.3}, {39.7, 37.3}}, identifier: 'app.2.stack.3d.badge.plus', label: 'app.2.stack.3d.badge.plus'
+                                    StaticText, 0x103d797c0, {{32.0, 319.4}, {97.0, 42.0}}, label: 'Create New Shortcut'
+                            Cell, 0x103d7e3a0, {{189.0, 264.0}, {163.0, 112.0}}
+                              Other, 0x103d8c4e0, {{189.0, 264.0}, {163.0, 112.0}}
+                                Other, 0x103d9e050, {{189.0, 264.0}, {163.0, 112.0}}
+                                  Button, 0x103d9e170, {{189.0, 264.0}, {163.0, 112.0}}, label: 'Unknown Action'
+                                    Image, 0x103d9e290, {{205.0, 279.7}, {28.3, 28.3}}
+                                    StaticText, 0x103d9e3b0, {{205.0, 341.0}, {130.0, 20.3}}, label: 'Unknown Action'
+                            Cell, 0x103d9e4d0, {{362.0, 264.0}, {163.0, 112.0}}
+                              Other, 0x103ccb870, {{362.0, 264.0}, {163.0, 112.0}}
+                                Other, 0x103cd3ee0, {{362.0, 264.0}, {163.0, 112.0}}
+                                  Button, 0x103c7ef60, {{362.0, 264.0}, {163.0, 112.0}}, label: 'Set Orientation Lock'
+                                    Image, 0x103c82680, {{386.0, 288.3}, {18.3, 16.7}}, identifier: 'lock.rotation', label: 'Lock Rotation'
+                                    StaticText, 0x103c81570, {{378.0, 319.4}, {124.3, 42.0}}, label: 'Set Orientation Lock'
+                          Other, 0x103b9a920, {{16.0, 400.0}, {361.0, 42.0}}
+                            Other, 0x103b9ad40, {{16.0, 400.0}, {361.0, 42.0}}
+                              Other, 0x103b99060, {{16.0, 400.0}, {361.0, 42.0}}
+                                Button, 0x103b98250, {{21.0, 406.0}, {172.3, 24.0}}, label: 'My Shortcuts'
+                                  Image, 0x103b97e30, {{21.0, 406.0}, {24.0, 24.0}}
+                                  StaticText, 0x103b97a10, {{54.0, 406.0}, {123.0, 24.0}}, label: 'My Shortcuts'
+                                  Image, 0x103b975f0, {{185.0, 411.0}, {8.3, 14.3}}, identifier: 'chevron.forward', label: 'Forward'
+                          ScrollView, 0x103b971d0, {{16.0, 442.0}, {361.0, 128.0}}
+                            Cell, 0x103b96db0, {{16.0, 442.0}, {163.0, 112.0}}
+                              Other, 0x103b96990, {{16.0, 442.0}, {163.0, 112.0}}
+                                Other, 0x103bff900, {{16.0, 442.0}, {163.0, 112.0}}
+                                  Button, 0x103bff4e0, {{16.0, 442.0}, {163.0, 112.0}}, label: 'Show Folder…'
+                                    Image, 0x103bff0c0, {{34.7, 457.7}, {32.7, 27.0}}, identifier: 'folder', label: 'Move'
+                                    StaticText, 0x103c80b40, {{32.0, 519.0}, {112.3, 20.3}}, label: 'Show Folder…'
+                          Cell, 0x103ccb510, {{0.0, 578.0}, {393.0, 66.0}}
+                            Other, 0x103ccbf90, {{0.0, 578.0}, {393.0, 66.0}}
+                            Other, 0x103c7db30, {{0.0, 578.0}, {393.0, 66.0}}
+                            Other, 0x103cd1250, {{0.0, 578.0}, {393.0, 66.0}}
+                              Other, 0x103ccc2f0, {{0.0, 578.0}, {393.0, 66.0}}
+                                Image, 0x103cd4270, {{18.0, 591.0}, {40.0, 40.0}}
+                                StaticText, 0x103d9e5f0, {{71.0, 591.7}, {69.3, 20.3}}, label: 'Check In'
+                                StaticText, 0x103d9e710, {{71.0, 616.0}, {49.3, 14.3}}, label: 'Check In'
+                          Other, 0x103d9e830, {{0.0, 578.0}, {393.0, 2072.0}}
+                          Cell, 0x103d9e950, {{0.0, 644.0}, {393.0, 66.0}}
+                            Other, 0x103d9ea70, {{0.0, 644.0}, {393.0, 66.0}}
+                            Other, 0x103bfeca0, {{0.0, 644.0}, {393.0, 66.0}}
+                            Other, 0x103bfe880, {{0.0, 644.0}, {393.0, 66.0}}
+                              Other, 0x103bfe460, {{0.0, 644.0}, {393.0, 66.0}}
+                                Image, 0x103bfe040, {{18.0, 657.0}, {40.0, 40.0}}
+                                StaticText, 0x103bfdc20, {{71.0, 657.7}, {112.0, 20.3}}, label: 'Code Scanner'
+                                StaticText, 0x103cc14d0, {{71.0, 682.0}, {114.0, 14.3}}, label: 'Show Code Scanner'
+                          Other, 0x103cc22f0, {{70.0, 643.0}, {323.0, 1.0}}
+                          Cell, 0x103c07870, {{0.0, 710.0}, {393.0, 66.0}}
+                            Other, 0x103cc8f50, {{0.0, 710.0}, {393.0, 66.0}}
+                            Other, 0x103cc1bf0, {{0.0, 710.0}, {393.0, 66.0}}
+                            Other, 0x103ccbc10, {{0.0, 710.0}, {393.0, 66.0}}
+                              Other, 0x103cc6f80, {{0.0, 710.0}, {393.0, 66.0}}
+                                StaticText, 0x103cc92b0, {{71.0, 723.7}, {36.7, 20.3}}, label: 'Files'
+                                StaticText, 0x103cc3790, {{71.0, 748.0}, {89.7, 14.3}}, label: 'Scan Document'
+                          Other, 0x103cc4570, {{70.0, 709.0}, {323.0, 1.0}}
+                          Cell, 0x103cc8bf0, {{0.0, 776.0}, {393.0, 66.0}}
+                            Other, 0x103cc3420, {{0.0, 776.0}, {393.0, 66.0}}
+                            Other, 0x103cc1f80, {{0.0, 776.0}, {393.0, 66.0}}
+                            Other, 0x103cc3e70, {{0.0, 776.0}, {393.0, 66.0}}
+                              Other, 0x103cc3090, {{0.0, 776.0}, {393.0, 66.0}}
+                                StaticText, 0x103ccebf0, {{71.0, 789.7}, {45.7, 20.3}}, label: 'Freno'
+                                StaticText, 0x103c7c6c0, {{71.0, 814.0}, {240.0, 14.3}}, label: 'Iniciar enfoque, Frenar Instagram + 7 more'
+                          Other, 0x103cc9980, {{70.0, 775.0}, {323.0, 1.0}}
+                          Cell, 0x103cc9610, {{0.0, 842.0}, {393.0, 66.0}}
+                            Other, 0x103ccae10, {{0.0, 842.0}, {393.0, 66.0}}
+                            Other, 0x103cc9cd0, {{0.0, 842.0}, {393.0, 66.0}}
+                            Other, 0x103cc29d0, {{0.0, 842.0}, {393.0, 66.0}}
+                              Other, 0x103cc3ae0, {{0.0, 842.0}, {393.0, 66.0}}
+                                StaticText, 0x103c882e0, {{71.0, 855.7}, {146.0, 20.3}}, label: 'Music Recognition'
+                                StaticText, 0x103c8af80, {{71.0, 880.0}, {95.7, 14.3}}, label: 'Recognize Music'
+                          Other, 0x103cca030, {{70.0, 841.0}, {323.0, 1.0}}
+                          Other, 0x103cc4200, {{70.0, 907.0}, {323.0, 1.0}}
+                          Other, 0x103cc48d0, {{360.0, 113.0}, {30.0, 653.0}}, label: 'Vertical scroll bar, 2 pages', value: 0%
+                            Other, 0x103c88660, {{387.0, 720.0}, {3.0, 43.0}}
+                          Other, 0x103c87f90, {{55.0, 733.0}, {283.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                            Other, 0x103cca3c0, {{58.0, 760.0}, {277.0, 3.0}}
+                          Other, 0x103c7cdb0, {{360.0, 113.0}, {30.0, 653.0}}, label: 'Vertical scroll bar, 2 pages', value: 0%
+                            Other, 0x103d9eb90, {{387.0, 720.0}, {3.0, 43.0}}
+                          Other, 0x103d9ecb0, {{55.0, 733.0}, {283.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                            Other, 0x103d9edd0, {{58.0, 760.0}, {277.0, 3.0}}
+                Other, 0x103d9eef0, {{0.0, 59.0}, {393.0, 793.0}}
+                  Other, 0x103d9f010, {{0.0, 59.0}, {393.0, 793.0}}
+                    Other, 0x103d9f130, {{0.0, 766.0}, {393.0, 86.0}}
+                      Other, 0x103d9f250, {{28.0, 776.0}, {337.0, 48.0}}
+                        Other, 0x103d9f370, {{28.0, 776.0}, {337.0, 48.0}}
+                          Other, 0x103d9f490, {{28.0, 776.0}, {0.0, 0.0}}
+                            Other, 0x103d9f5b0, {{28.0, 776.0}, {337.0, 48.0}}
+                              Other, 0x103d9f6d0, {{28.0, 776.0}, {337.0, 48.0}}
+                                Other, 0x103cc72f0, {{33.0, 781.0}, {327.0, 38.0}}
+                                  SearchField, 0x103c7d120, {{33.0, 781.0}, {327.0, 38.0}}, label: 'Search', placeholderValue: 'Search'
+                                    Button, 0x103c7ca20, {{326.7, 789.0}, {17.3, 22.0}}, identifier: 'Dictate', label: 'Dictate'
+                                    Image, 0x103c7c370, {{46.0, 790.0}, {20.7, 19.3}}, identifier: 'magnifyingglass', label: 'Search'
+                                    Button, 0x103ccaab0, {{326.7, 789.0}, {17.3, 22.0}}, identifier: 'Dictate', label: 'Dictate'
+    Window, 0x103c7d480, {{0.0, 0.0}, {393.0, 852.0}}
+      Other, 0x103c86440, {{0.0, 0.0}, {393.0, 852.0}}
+        Other, 0x103c88d00, {{0.0, 0.0}, {393.0, 852.0}}
+Path to element:
+ →Application, 0x103dae770, pid: 17502, label: 'Shortcuts'
+Query chain:
+ →Find: Application 'com.apple.shortcuts'
+  Output: {
+    Application, 0x103c9c8f0, pid: 17502, label: 'Shortcuts'
+  }

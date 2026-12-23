@@ -1,0 +1,75 @@
+Attributes: Application, 0x103cbe020, pid: 17502, label: 'Shortcuts'
+Element subtree:
+ →Application, 0x103cbe020, pid: 17502, label: 'Shortcuts'
+    Window (Main), 0x103cc1170, {{0.0, 0.0}, {393.0, 852.0}}
+      Other, 0x103cbd560, {{0.0, 0.0}, {393.0, 852.0}}
+        Other, 0x103ccfa20, {{0.0, 0.0}, {393.0, 852.0}}
+          Other, 0x103cd2a60, {{0.0, 0.0}, {393.0, 852.0}}
+            Other, 0x103cc7650, {{0.0, 0.0}, {393.0, 852.0}}
+              Other, 0x103cbdc80, {{0.0, 0.0}, {393.0, 852.0}}
+                Other, 0x103cd3140, {{0.0, 0.0}, {393.0, 852.0}}
+                  Other, 0x103cd2db0, {{0.0, 0.0}, {393.0, 852.0}}
+                    Other, 0x103cc4fb0, {{0.0, 0.0}, {393.0, 852.0}}
+                      Other, 0x103cc68b0, {{0.0, 0.0}, {393.0, 852.0}}
+                        Other, 0x103ccfdb0, {{0.0, 0.0}, {393.0, 852.0}}
+                          NavigationBar, 0x103cce870, {{0.0, 59.0}, {393.0, 106.0}}, identifier: 'Automation'
+                            Button, 0x103cd0ed0, {{337.0, 63.0}, {36.0, 36.0}}, identifier: 'automations.add', label: 'add'
+                            StaticText, 0x103c98ea0, {{16.0, 116.7}, {185.0, 40.7}}, label: 'Automation'
+                          Other, 0x103b84d90, {{0.0, 0.0}, {393.0, 852.0}}
+                            Other, 0x103ba4190, {{0.0, 0.0}, {393.0, 852.0}}
+                              Other, 0x103bcc1f0, {{0.0, 0.0}, {393.0, 852.0}}
+                                Table, 0x103bad0f0, {{0.0, 0.0}, {393.0, 852.0}}
+                                  Other, 0x103bf9140, {{0.0, 173.0}, {393.0, 40.3}}, identifier: 'Personal'
+                                    StaticText, 0x103bf84e0, {{16.0, 177.0}, {361.0, 26.3}}, label: 'Personal'
+                                  Cell, 0x103bf80c0, {{16.0, 213.3}, {361.0, 120.3}}
+                                    StaticText, 0x103b951e0, {{34.0, 303.0}, {304.7, 15.7}}, label: 'Frenar Instagram'
+                                    StaticText, 0x103b75bc0, {{34.0, 277.7}, {304.7, 21.3}}, label: 'When “Contacts” is opened'
+                                    Other, 0x103b79ba0, {{16.0, 332.7}, {361.0, 1.0}}
+                                    Button, 0x103bae170, {{346.7, 266.3}, {10.3, 14.0}}, label: 'chevron', Disabled
+                                  Other, 0x103ba2eb0, {{360.0, 113.0}, {30.0, 656.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                    Other, 0x103ba32d0, {{387.0, 514.0}, {3.0, 252.0}}
+                                  Other, 0x103bfb900, {{55.0, 736.0}, {283.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                                    Other, 0x103bfbd20, {{58.0, 763.0}, {277.0, 3.0}}
+                          Other, 0x103b782e0, {{0.0, 0.0}, {393.0, 852.0}}
+                            Other, 0x103b7a3e0, {{0.0, 0.0}, {393.0, 852.0}}
+                    Other, 0x103bb67e0, {{0.0, 769.0}, {393.0, 83.0}}
+                      Other, 0x103bb8250, {{0.0, 0.0}, {393.0, 852.0}}
+                        TabBar, 0x103bb7440, {{0.0, 769.0}, {393.0, 83.0}}, label: 'Tab Bar'
+                          Other, 0x103bf8900, {{56.0, 769.0}, {282.0, 62.0}}
+                            Other, 0x103bfa1a0, {{56.0, 769.0}, {96.7, 54.0}}
+                            Other, 0x103b93b50, {{56.0, 769.0}, {282.0, 62.0}}
+                              Button, 0x103b77260, {{60.0, 773.0}, {96.7, 54.0}}, label: 'Library'
+                                Image, 0x103bb5340, {{93.0, 778.0}, {30.0, 31.3}}, identifier: 'rectangle.stack.fill', label: 'Album'
+                              Button, 0x103b928b0, {{148.7, 773.0}, {96.7, 54.0}}, label: 'Automation', Selected
+                                Image, 0x103bfa5c0, {{183.7, 779.0}, {27.3, 27.7}}, identifier: 'deskclock.fill', label: 'deskclock.fill'
+                              Button, 0x103bfaaf0, {{237.3, 773.0}, {96.7, 54.0}}, label: 'Gallery'
+                                Image, 0x103bcf010, {{272.3, 780.3}, {27.0, 25.0}}, identifier: 'square.grid.2x2.fill', label: 'grid 2x2'
+                            Other, 0x103bcebf0, {{148.7, 773.0}, {96.7, 54.0}}
+                              Other, 0x103bce7d0, {{148.7, 773.0}, {96.7, 54.0}}
+                                Other, 0x103bce3b0, {{148.7, 773.0}, {96.7, 54.0}}
+                                Other, 0x103bcdf90, {{148.7, 773.0}, {96.7, 54.0}}
+                                  Other, 0x103bcdb70, {{148.7, 773.0}, {96.7, 54.0}}
+                                    Other, 0x103bccf80, {{148.7, 773.0}, {96.7, 54.0}}
+                                      Other, 0x103bcb990, {{148.7, 773.0}, {96.7, 54.0}}
+                                    Other, 0x103bcb570, {{148.7, 773.0}, {96.7, 54.0}}
+                                  Other, 0x103bcb150, {{148.7, 773.0}, {96.7, 54.0}}
+                      Other, 0x103bcad30, {{0.0, 769.0}, {393.0, 83.0}}
+                        Other, 0x103bca910, {{0.0, 769.0}, {393.0, 83.0}}
+                          Other, 0x103bca4f0, {{0.0, 769.0}, {393.0, 83.0}}
+                            Other, 0x103bca0d0, {{0.0, 769.0}, {393.0, 83.0}}
+                              Other, 0x103bc9cb0, {{0.0, 769.0}, {393.0, 83.0}}
+                                Other, 0x103bc9890, {{0.0, 769.0}, {393.0, 83.0}}
+                            Other, 0x103bfeca0, {{0.0, 769.0}, {393.0, 83.0}}
+                              Other, 0x103bfdc20, {{0.0, 769.0}, {393.0, 83.0}}
+              Other, 0x103b98250, {{0.0, 0.0}, {393.0, 852.0}}
+                Other, 0x103b9a0e0, {{0.0, 0.0}, {393.0, 852.0}}
+    Window, 0x103b97e30, {{0.0, 0.0}, {393.0, 852.0}}
+      Other, 0x103bfe880, {{0.0, 0.0}, {393.0, 852.0}}
+        Other, 0x103b971d0, {{0.0, 0.0}, {393.0, 852.0}}
+Path to element:
+ →Application, 0x103cbe020, pid: 17502, label: 'Shortcuts'
+Query chain:
+ →Find: Application 'com.apple.shortcuts'
+  Output: {
+    Application, 0x103dc75f0, pid: 17502, label: 'Shortcuts'
+  }

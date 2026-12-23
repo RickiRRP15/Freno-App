@@ -1,0 +1,248 @@
+Attributes: Application, 0x103d87850, pid: 17502, label: 'Shortcuts'
+Element subtree:
+ →Application, 0x103d87850, pid: 17502, label: 'Shortcuts'
+    Window (Main), 0x103d86620, {{0.0, 0.0}, {393.0, 852.0}}
+      Other, 0x103bebf80, {{0.0, 0.0}, {393.0, 852.0}}
+        Other, 0x103b8f310, {{0.0, 0.0}, {393.0, 852.0}}
+          Other, 0x103d86df0, {{-393.0, -852.0}, {1179.0, 2556.0}}
+          Other, 0x103d87210, {{0.0, 0.0}, {393.0, 852.0}}
+            Other, 0x103d869d0, {{0.0, 0.0}, {393.0, 852.0}}
+              Other, 0x103d86200, {{0.0, 0.0}, {393.0, 852.0}}
+                Other, 0x103da4ef0, {{0.0, 0.0}, {393.0, 852.0}}
+                  Other, 0x103da5010, {{0.0, 0.0}, {393.0, 852.0}}
+                    Other, 0x103da5130, {{0.0, 0.0}, {393.0, 852.0}}
+                      Other, 0x103da5250, {{0.0, 0.0}, {393.0, 852.0}}
+                        Other, 0x103da5370, {{0.0, 0.0}, {393.0, 852.0}}
+                          NavigationBar, 0x103da5490, {{0.0, 59.0}, {393.0, 106.0}}, identifier: 'Automation'
+                            StaticText, 0x103da55b0, {{16.0, 116.7}, {185.0, 40.7}}, label: 'Automation'
+                          Other, 0x103da56d0, {{0.0, 0.0}, {393.0, 852.0}}
+                            Other, 0x103da57f0, {{0.0, 0.0}, {393.0, 852.0}}
+                              Other, 0x103da5910, {{0.0, 0.0}, {393.0, 852.0}}
+                                Other, 0x103da5a30, {{0.0, 0.0}, {393.0, 852.0}}
+                                  Other, 0x103da5b50, {{0.0, 0.0}, {393.0, 852.0}}
+                                    Other, 0x103da5c70, {{0.0, 0.0}, {393.0, 852.0}}
+                                      Image, 0x103da5d90, {{174.7, 248.0}, {43.7, 53.7}}, label: 'custom.sparkles'
+                                      StaticText, 0x103da5eb0, {{114.0, 248.0}, {165.0, 99.2}}, label: 'No Automations'
+                                      StaticText, 0x103da5fd0, {{81.2, 350.2}, {230.7, 18.0}}, label: 'Make shortcuts run automatically.'
+                                      Button, 0x103da60f0, {{110.7, 388.3}, {171.7, 50.3}}, label: 'New Automation'
+                          Other, 0x103da6210, {{0.0, 0.0}, {393.0, 852.0}}
+                            Other, 0x103dac0a0, {{0.0, 0.0}, {393.0, 852.0}}
+                    Other, 0x103dac1c0, {{0.0, 769.0}, {393.0, 83.0}}
+                      Other, 0x103dac2e0, {{0.0, 0.0}, {393.0, 852.0}}
+                        TabBar, 0x103dac400, {{0.0, 769.0}, {393.0, 83.0}}, label: 'Tab Bar'
+                          Other, 0x103dac520, {{56.0, 769.0}, {282.0, 62.0}}
+                            Other, 0x103dac640, {{56.0, 769.0}, {96.7, 54.0}}
+                            Other, 0x103dac760, {{56.0, 769.0}, {282.0, 62.0}}
+                              Button, 0x103dac880, {{60.0, 773.0}, {96.7, 54.0}}, label: 'Library'
+                                Image, 0x103dac9a0, {{93.0, 778.0}, {30.0, 31.3}}, identifier: 'rectangle.stack.fill', label: 'Album'
+                              Button, 0x103dacac0, {{148.7, 773.0}, {96.7, 54.0}}, label: 'Automation', Selected
+                                Image, 0x103dacbe0, {{183.7, 779.0}, {27.3, 27.7}}, identifier: 'deskclock.fill', label: 'deskclock.fill'
+                              Button, 0x103dacd00, {{237.3, 773.0}, {96.7, 54.0}}, label: 'Gallery'
+                                Image, 0x103dace20, {{272.3, 780.3}, {27.0, 25.0}}, identifier: 'square.grid.2x2.fill', label: 'grid 2x2'
+                            Other, 0x103dacf40, {{148.7, 773.0}, {96.7, 54.0}}
+                              Other, 0x103dad060, {{148.7, 773.0}, {96.7, 54.0}}
+                                Other, 0x103dad180, {{148.7, 773.0}, {96.7, 54.0}}
+                                Other, 0x103dad2a0, {{148.7, 773.0}, {96.7, 54.0}}
+                                  Other, 0x103dad3c0, {{148.7, 773.0}, {96.7, 54.0}}
+                                    Other, 0x103dad4e0, {{148.7, 773.0}, {96.7, 54.0}}
+                                      Other, 0x103dad600, {{148.7, 773.0}, {96.7, 54.0}}
+                                    Other, 0x103dad720, {{148.7, 773.0}, {96.7, 54.0}}
+                                  Other, 0x103dad840, {{148.7, 773.0}, {96.7, 54.0}}
+                      Other, 0x103dad960, {{0.0, 769.0}, {393.0, 83.0}}
+                        Other, 0x103dada80, {{0.0, 769.0}, {393.0, 83.0}}
+                          Other, 0x103dadba0, {{0.0, 769.0}, {393.0, 83.0}}
+                            Other, 0x103da8ab0, {{0.0, 769.0}, {393.0, 83.0}}
+                              Other, 0x103da8bd0, {{0.0, 769.0}, {393.0, 83.0}}
+                                Other, 0x103da8cf0, {{0.0, 769.0}, {393.0, 83.0}}
+              Other, 0x103da8e10, {{0.0, 0.0}, {393.0, 852.0}}
+                Other, 0x103da8f30, {{0.0, 0.0}, {393.0, 852.0}}
+      Other, 0x103da9050, {{0.0, 0.0}, {393.0, 852.0}}
+        Other, 0x103da9170, {{-393.0, -852.0}, {1179.0, 2556.0}}
+        Other, 0x103da9290, {{0.0, 59.0}, {393.0, 793.0}}
+          Other, 0x103da93b0, {{0.0, 59.0}, {393.0, 793.0}}
+            Other, 0x103da94d0, {{0.0, 59.0}, {393.0, 793.0}}
+              Other, 0x103da95f0, {{0.0, 59.0}, {393.0, 793.0}}
+                NavigationBar, 0x103da9710, {{0.0, 75.0}, {393.0, 147.0}}, identifier: 'When “Contacts” is opened'
+                  Button, 0x103da9830, {{16.0, 75.0}, {44.0, 44.0}}, identifier: 'BackButton', label: 'Back'
+                  StaticText, 0x103da9950, {{16.0, 132.7}, {280.7, 81.7}}, label: 'When “Contacts” is opened'
+                Other, 0x103da9a70, {{0.0, 59.0}, {393.0, 793.0}}
+                  Other, 0x103da9b90, {{0.0, 59.0}, {393.0, 793.0}}
+                    Other, 0x103da9cb0, {{0.0, 59.0}, {393.0, 793.0}}
+                      Other, 0x103da9dd0, {{0.0, 59.0}, {393.0, 793.0}}
+                        CollectionView, 0x103da9ef0, {{0.0, 59.0}, {393.0, 793.0}}
+                          Other, 0x103daa010, {{0.0, 59.0}, {393.0, 793.0}}
+                            Other, 0x103daa130, {{0.0, 59.0}, {393.0, 124.8}}
+                            Other, 0x103daa250, {{0.0, 392.2}, {393.0, 189.6}}
+                          Other, 0x103daa370, {{0.0, 59.0}, {393.0, 793.0}}
+                            Other, 0x103daa490, {{0.0, 392.2}, {393.0, 189.6}}
+                              Image, 0x103daa5b0, {{-120.0, 397.0}, {633.0, 369.6}}, identifier: 'AdditionalDimmingOverlay'
+                              Other, 0x103db4a30, {{0.0, 392.2}, {393.0, 189.6}}
+                                Other, 0x103db4b50, {{0.0, 392.2}, {393.0, 189.6}}
+                              Other, 0x103db4c70, {{0.0, 392.2}, {393.0, 189.6}}
+                                Other, 0x103db4d90, {{0.0, 392.2}, {393.0, 189.6}}
+                                Other, 0x103db4eb0, {{0.0, 392.2}, {393.0, 189.6}}
+                          Other, 0x103db4fd0, {{16.0, 222.0}, {361.0, 42.0}}
+                            Other, 0x103db50f0, {{16.0, 222.0}, {361.0, 42.0}}
+                              Other, 0x103db5210, {{16.0, 222.0}, {361.0, 42.0}}
+                                Image, 0x103db5330, {{21.0, 228.0}, {24.0, 24.0}}
+                                StaticText, 0x103db5450, {{54.0, 228.0}, {52.7, 24.0}}, label: 'Freno'
+                          Cell, 0x103db5570, {{16.0, 266.0}, {175.3, 112.0}}
+                            Other, 0x103db5690, {{16.0, 266.0}, {175.3, 112.0}}
+                              Other, 0x103db57b0, {{16.0, 266.0}, {175.3, 112.0}}
+                                Button, 0x103db58d0, {{16.0, 266.0}, {175.3, 112.0}}, label: 'Iniciar enfoque'
+                                  Image, 0x103db59f0, {{33.7, 277.7}, {35.0, 35.0}}, identifier: 'scope', label: 'scope'
+                                  StaticText, 0x103db5b10, {{32.0, 343.0}, {118.0, 20.3}}, label: 'Iniciar enfoque'
+                          Cell, 0x103db5c30, {{201.3, 266.0}, {175.3, 112.0}}
+                            Other, 0x103db5d50, {{201.3, 266.0}, {175.3, 112.0}}
+                              Other, 0x103db5e70, {{201.3, 266.0}, {175.3, 112.0}}
+                                Button, 0x103db5f90, {{201.3, 266.0}, {175.3, 112.0}}, label: 'Frenar Instagram'
+                                  Image, 0x103db60b0, {{220.0, 281.0}, {35.3, 27.7}}, identifier: 'camera.fill', label: 'Camera'
+                                  StaticText, 0x103db61d0, {{217.3, 343.0}, {136.0, 20.3}}, label: 'Frenar Instagram'
+                          Cell, 0x103db62f0, {{16.0, 388.0}, {175.3, 112.0}}
+                            Other, 0x103db6410, {{16.0, 388.0}, {175.3, 112.0}}
+                              Other, 0x103db6530, {{16.0, 388.0}, {175.3, 112.0}}
+                                Button, 0x103db6650, {{16.0, 388.0}, {175.3, 112.0}}, label: 'Frenar TikTok'
+                                  Image, 0x103db6770, {{34.7, 402.3}, {18.0, 29.3}}, identifier: 'music.note', label: 'Song'
+                                  StaticText, 0x103db6890, {{32.0, 465.0}, {107.7, 20.3}}, label: 'Frenar TikTok'
+                          Cell, 0x103db69b0, {{201.3, 388.0}, {175.3, 112.0}}
+                            Other, 0x103db6ad0, {{201.3, 388.0}, {175.3, 112.0}}
+                              Other, 0x103db6bf0, {{201.3, 388.0}, {175.3, 112.0}}
+                                Button, 0x103db6d10, {{201.3, 388.0}, {175.3, 112.0}}, label: 'Frenar YouTube'
+                                  Image, 0x103db6e30, {{220.0, 404.3}, {22.7, 25.3}}, identifier: 'play.fill', label: 'Play'
+                                  StaticText, 0x103db6f50, {{217.3, 465.0}, {124.0, 20.3}}, label: 'Frenar YouTube'
+                          Cell, 0x103db7070, {{16.0, 510.0}, {175.3, 112.0}}
+                            Other, 0x103db7190, {{16.0, 510.0}, {175.3, 112.0}}
+                              Other, 0x103db72b0, {{16.0, 510.0}, {175.3, 112.0}}
+                                Button, 0x103db73d0, {{16.0, 510.0}, {175.3, 112.0}}, label: 'Frenar Facebook'
+                                  Image, 0x103db74f0, {{34.7, 525.0}, {41.3, 28.0}}, identifier: 'person.2.fill', label: 'person.2.fill'
+                                  StaticText, 0x103db7610, {{32.0, 587.0}, {133.0, 20.3}}, label: 'Frenar Facebook'
+                          Cell, 0x103db7730, {{201.3, 510.0}, {175.3, 112.0}}
+                            Other, 0x103db7850, {{201.3, 510.0}, {175.3, 112.0}}
+                              Other, 0x103db7970, {{201.3, 510.0}, {175.3, 112.0}}
+                                Button, 0x103da6590, {{201.3, 510.0}, {175.3, 112.0}}, label: 'Frenar X'
+                                  Image, 0x103da66b0, {{219.7, 527.3}, {23.7, 23.7}}, identifier: 'xmark', label: 'Close'
+                                  StaticText, 0x103da67d0, {{217.3, 587.0}, {67.3, 20.3}}, label: 'Frenar X'
+                          Cell, 0x103ca3290, {{16.0, 632.0}, {175.3, 112.0}}
+                            Other, 0x103ccdad0, {{16.0, 632.0}, {175.3, 112.0}}
+                              Other, 0x103cb2b20, {{16.0, 632.0}, {175.3, 112.0}}
+                                Button, 0x103b70330, {{16.0, 632.0}, {175.3, 112.0}}, label: 'Frenar Threads'
+                                  Image, 0x103b7b880, {{33.7, 646.0}, {29.7, 30.3}}, identifier: 'at', label: 'Connect'
+                                  StaticText, 0x103b92ef0, {{32.0, 709.0}, {121.0, 20.3}}, label: 'Frenar Threads'
+                          Cell, 0x103b8f730, {{201.3, 632.0}, {175.3, 112.0}}
+                            Other, 0x103b91830, {{201.3, 632.0}, {175.3, 112.0}}
+                              Other, 0x103b7d140, {{201.3, 632.0}, {175.3, 112.0}}
+                                Button, 0x103b77ec0, {{201.3, 632.0}, {175.3, 112.0}}, label: 'Frenar Snapchat'
+                                  Image, 0x103b928b0, {{220.3, 644.0}, {21.3, 34.3}}, identifier: 'bolt.fill', label: 'Flash'
+                                  StaticText, 0x103b95720, {{217.3, 709.0}, {131.3, 20.3}}, label: 'Frenar Snapchat'
+                          Cell, 0x103bfc780, {{16.0, 754.0}, {175.3, 112.0}}
+                            Other, 0x103b92070, {{16.0, 754.0}, {175.3, 112.0}}
+                              Other, 0x103b90ff0, {{16.0, 754.0}, {175.3, 112.0}}
+                                Button, 0x103b79fc0, {{16.0, 754.0}, {175.3, 112.0}}, label: 'Frenar Reddit'
+                                  Image, 0x103bfcfc0, {{34.7, 765.3}, {44.3, 35.3}}, identifier: 'bubble.left.and.bubble.right.fill', label: 'Conversation'
+                                  StaticText, 0x103ba2670, {{32.0, 831.0}, {107.7, 20.3}}, label: 'Frenar Reddit'
+                          Other, 0x103badd50, {{360.0, 113.0}, {30.0, 404.0}}, label: 'Vertical scroll bar, 3 pages', value: 0%
+                            Other, 0x103bf2300, {{387.0, 116.0}, {3.0, 235.7}}
+                          Other, 0x103bbe430, {{55.0, 484.0}, {283.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                            Other, 0x103bf7b90, {{58.0, 511.0}, {277.0, 3.0}}
+                          Other, 0x103bfa5c0, {{360.0, 113.0}, {30.0, 404.0}}, label: 'Vertical scroll bar, 3 pages', value: 0%
+                            Other, 0x103bfcba0, {{387.0, 116.0}, {3.0, 235.7}}
+                          Other, 0x103bfd800, {{55.0, 484.0}, {283.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                            Other, 0x103bfc360, {{58.0, 511.0}, {277.0, 3.0}}
+                    Other, 0x103b7cd20, {{0.0, 59.0}, {393.0, 793.0}}
+                      Other, 0x103b91410, {{0.0, 59.0}, {393.0, 793.0}}
+                        Other, 0x103bfd3e0, {{0.0, 59.0}, {393.0, 793.0}}
+                Other, 0x103b93730, {{0.0, 59.0}, {393.0, 793.0}}
+                  Other, 0x103b7c4e0, {{0.0, 59.0}, {393.0, 793.0}}
+                    Other, 0x103bf9690, {{0.0, 447.0}, {393.0, 70.0}}
+                      Other, 0x103b7d980, {{12.0, 457.0}, {369.0, 48.0}}
+                        Other, 0x103b74e50, {{12.0, 457.0}, {369.0, 48.0}}
+                          Other, 0x103b7a800, {{12.0, 457.0}, {0.0, 0.0}}
+                            Other, 0x103bad930, {{12.0, 457.0}, {309.0, 48.0}}
+                              Other, 0x103b8ff70, {{12.0, 457.0}, {309.0, 48.0}}
+                                Other, 0x103cb7de0, {{17.0, 462.0}, {299.0, 38.0}}
+                                  SearchField, 0x103cb72a0, {{17.0, 462.0}, {299.0, 38.0}}, label: 'Search', placeholderValue: 'Search', value: Freno, Keyboard Focused
+                                    Image, 0x103cb6f20, {{30.0, 471.0}, {20.7, 19.3}}, identifier: 'magnifyingglass', label: 'Search'
+                                    Button, 0x103cb6110, {{281.7, 470.7}, {20.0, 20.0}}, label: 'Clear text'
+                            Other, 0x103cb6ba0, {{333.0, 457.0}, {48.0, 48.0}}
+                              Other, 0x103cb1230, {{333.0, 457.0}, {48.0, 48.0}}
+                                Other, 0x103cb31c0, {{338.0, 462.0}, {38.0, 38.0}}
+                                  Other, 0x103cb2e70, {{338.0, 462.0}, {38.0, 38.0}}
+                                    Button, 0x103cb1cb0, {{338.0, 462.0}, {38.0, 38.0}}, label: 'close'
+    Window, 0x103cb15d0, {{0.0, 0.0}, {393.0, 852.0}}
+      Other, 0x103cb1950, {{0.0, 0.0}, {393.0, 852.0}}
+        Other, 0x103caef50, {{0.0, 0.0}, {393.0, 852.0}}
+        Other, 0x103cb07f0, {{0.0, 517.0}, {393.0, 335.0}}
+          Other, 0x103cb0480, {{0.0, 517.0}, {393.0, 335.0}}, identifier: 'inputView'
+    Window, 0x103cb27a0, {{0.0, 0.0}, {393.0, 852.0}}
+      Other, 0x103cc0380, {{0.0, 0.0}, {393.0, 852.0}}
+        Other, 0x103cbf950, {{0.0, 517.0}, {393.0, 335.0}}
+          Other, 0x103ccde30, {{0.0, 517.0}, {393.0, 44.0}}, identifier: 'SystemInputAssistantView'
+            Other, 0x103c7ebe0, {{0.0, 517.0}, {393.0, 44.0}}
+              Other, 0x103cbfcc0, {{0.0, 517.0}, {393.0, 44.0}}, identifier: 'CenterPageView'
+                Other, 0x103cc8510, {{0.0, -83.0}, {393.0, 1244.0}}
+                  ScrollView, 0x103cbeb70, {{0.0, 517.0}, {393.0, 44.0}}
+                Other, 0x103b77260, {{0.0, 517.0}, {393.0, 44.0}}
+                  Other, 0x103b77aa0, {{0.0, 517.0}, {393.0, 44.0}}, label: 'Typing Predictions'
+                    Other, 0x103b93b50, {{0.0, 517.0}, {393.0, 44.0}}
+                      Other, 0x103bf6d10, {{0.0, 517.0}, {393.0, 44.0}}
+                        Other, 0x103baccd0, {{0.0, 517.0}, {131.0, 44.0}}
+                        Other, 0x103bf7350, {{131.0, 517.0}, {131.0, 44.0}}
+                        Other, 0x103bf7770, {{262.0, 517.0}, {131.0, 44.0}}
+          Other, 0x103bad0f0, {{0.0, 517.0}, {393.0, 335.0}}
+            Other, 0x103bf2940, {{0.0, 517.0}, {393.0, 335.0}}
+              Other, 0x103bad510, {{0.0, 517.0}, {393.0, 335.0}}
+          Other, 0x103ba2a90, {{0.0, 561.0}, {393.0, 233.0}}
+            Keyboard, 0x103b7c0c0, {{0.0, 561.0}, {393.0, 233.0}}
+              Other, 0x103bae170, {{0.0, 561.0}, {393.0, 233.0}}
+                Other, 0x103b79ba0, {{0.0, 561.0}, {393.0, 233.0}}, identifier: 'UIKeyboardLayoutStar Preview'
+                  Key, 0x103bfaaf0, {{0.0, 561.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x103bfa1a0, {{4.7, 568.0}, {38.3, 54.0}}, label: 'Q'
+                  Key, 0x103bf8d20, {{43.0, 568.0}, {38.7, 54.0}}, label: 'W'
+                  Key, 0x103bf9140, {{81.7, 568.0}, {38.7, 54.0}}, label: 'E'
+                  Key, 0x103bf84e0, {{120.3, 568.0}, {38.7, 54.0}}, label: 'R'
+                  Key, 0x103bf80c0, {{159.0, 568.0}, {38.7, 54.0}}, label: 'T'
+                  Key, 0x103b7a3e0, {{197.7, 568.0}, {38.3, 54.0}}, label: 'Y'
+                  Key, 0x103bf8900, {{236.0, 568.0}, {38.7, 54.0}}, label: 'U'
+                  Key, 0x103b951e0, {{274.7, 568.0}, {38.7, 54.0}}, label: 'I'
+                  Key, 0x103b75690, {{313.3, 568.0}, {38.7, 54.0}}, label: 'O'
+                  Key, 0x103bfbd20, {{352.0, 568.0}, {38.7, 54.0}}, label: 'P'
+                  Key, 0x103b782e0, {{0.0, 561.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x103bfb900, {{0.0, 561.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x103ba32d0, {{23.7, 622.0}, {38.7, 54.0}}, label: 'A'
+                  Key, 0x103ba2eb0, {{62.3, 622.0}, {38.7, 54.0}}, label: 'S'
+                  Key, 0x103b75bc0, {{101.0, 622.0}, {38.7, 54.0}}, label: 'D'
+                  Key, 0x103b87c40, {{139.7, 622.0}, {38.7, 54.0}}, label: 'F'
+                  Key, 0x103baf8b0, {{178.3, 622.0}, {38.3, 54.0}}, label: 'G'
+                  Key, 0x103baf9d0, {{216.7, 622.0}, {38.7, 54.0}}, label: 'H'
+                  Key, 0x103bafaf0, {{255.3, 622.0}, {38.7, 54.0}}, label: 'J'
+                  Key, 0x103bafc10, {{294.0, 622.0}, {38.7, 54.0}}, label: 'K'
+                  Key, 0x103bafd30, {{332.7, 622.0}, {38.7, 54.0}}, label: 'L'
+                  Key, 0x103bafe50, {{0.0, 561.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Button, 0x103baff70, {{4.7, 676.0}, {50.0, 54.0}}, identifier: 'shift', label: 'shift', Selected
+                  Key, 0x103bb0090, {{0.0, 561.0}, {0.0, 0.0}}, label: 'Padding-Left'
+                  Key, 0x103bb01b0, {{62.3, 676.0}, {38.7, 54.0}}, label: 'Z'
+                  Key, 0x103bb02d0, {{101.0, 676.0}, {38.7, 54.0}}, label: 'X'
+                  Key, 0x103bb0540, {{139.7, 676.0}, {38.7, 54.0}}, label: 'C'
+                  Key, 0x103bb0660, {{178.3, 676.0}, {38.3, 54.0}}, label: 'V'
+                  Key, 0x103bb0780, {{216.7, 676.0}, {38.7, 54.0}}, label: 'B'
+                  Key, 0x103bb08a0, {{255.3, 676.0}, {38.7, 54.0}}, label: 'N'
+                  Key, 0x103bb09c0, {{294.0, 676.0}, {38.7, 54.0}}, label: 'M'
+                  Key, 0x103bb0ae0, {{0.0, 561.0}, {0.0, 0.0}}, label: 'Padding-Right'
+                  Key, 0x103bb0d00, {{340.3, 676.0}, {50.3, 54.0}}, identifier: 'delete', label: 'delete'
+                  Key, 0x103bb0e20, {{4.7, 730.0}, {96.3, 54.0}}, identifier: 'more', label: 'numbers'
+                  Key, 0x103bb0f40, {{101.0, 730.0}, {193.0, 54.0}}, identifier: 'space', label: ' '
+                  Button, 0x103bb1060, {{294.0, 730.0}, {96.7, 54.0}}, identifier: 'Search', label: 'search'
+          Other, 0x103bb1380, {{0.0, 561.0}, {393.0, 291.0}}
+            Button, 0x103bb14a0, {{8.5, 783.7}, {68.1, 68.7}}, label: 'Emoji'
+              StaticText, 0x103bb15c0, {{8.5, 783.7}, {0.0, 0.0}}
+            Button, 0x103bb16e0, {{316.4, 783.4}, {68.1, 68.7}}, identifier: 'dictation', label: 'Dictate'
+              StaticText, 0x103bb1800, {{316.4, 783.4}, {0.0, 0.0}}
+            Button, 0x103bb1920, {{316.4, 783.4}, {68.1, 68.7}}, identifier: 'dictation', label: 'Dictate'
+              StaticText, 0x103cbcae0, {{316.4, 783.4}, {0.0, 0.0}}
+Path to element:
+ →Application, 0x103d87850, pid: 17502, label: 'Shortcuts'
+Query chain:
+ →Find: Application 'com.apple.shortcuts'
+  Output: {
+    Application, 0x103c7d480, pid: 17502, label: 'Shortcuts'
+  }

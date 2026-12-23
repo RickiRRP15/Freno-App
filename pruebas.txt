@@ -1,0 +1,15 @@
+** TEST EXECUTE FAILED **
+/Users/runner/work/Freno-App/Freno-App/FrenoPruebas/RecorridoCompleto.swift:243: error: -[FrenoPruebas.RecorridoCompleto testFrenarDesdeOtraApp] : XCTAssertTrue failed - La pausa se quedó en segundo plano
+Test Case '-[FrenoPruebas.RecorridoCompleto testAutomatizacionDeAtajos]' passed (140.251 seconds).
+Test Case '-[FrenoPruebas.RecorridoCompleto testBloqueCompletado]' passed (21.327 seconds).
+Test Case '-[FrenoPruebas.RecorridoCompleto testBotonDelWidget]' passed (81.801 seconds).
+Test Case '-[FrenoPruebas.RecorridoCompleto testElegirMotivoYEntrar]' passed (44.496 seconds).
+Test Case '-[FrenoPruebas.RecorridoCompleto testFrenarDesdeOtraApp]' failed (172.837 seconds).
+Test Case '-[FrenoPruebas.RecorridoCompleto testGaleriaDeWidgets]' passed (42.724 seconds).
+Test Case '-[FrenoPruebas.RecorridoCompleto testHabitos]' passed (82.922 seconds).
+Test Case '-[FrenoPruebas.RecorridoCompleto testMejorNoLlevaAlInicio]' passed (17.504 seconds).
+Test Case '-[FrenoPruebas.RecorridoCompleto testPantallasSecundarias]' passed (69.624 seconds).
+Test Case '-[FrenoPruebas.RecorridoCompleto testRespiracion]' passed (58.210 seconds).
+Test Case '-[FrenoPruebas.RecorridoCompleto testSesionDeEnfoque]' passed (41.301 seconds).
+Test Case '-[FrenoPruebas.RecorridoCompleto testTutorialDePrincipioAFin]' passed (73.048 seconds).
+Test Case '-[FrenoPruebas.RecorridoCompleto testWidgetsEnLaPantallaDeInicio]' passed (131.557 seconds).

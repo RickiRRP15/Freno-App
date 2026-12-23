@@ -1,0 +1,121 @@
+Attributes: Application, 0x103d98a70, pid: 17502, label: 'Shortcuts'
+Element subtree:
+ →Application, 0x103d98a70, pid: 17502, label: 'Shortcuts'
+    Window (Main), 0x103dbd2f0, {{0.0, 0.0}, {393.0, 852.0}}
+      Other, 0x103dc15d0, {{0.0, 0.0}, {393.0, 852.0}}
+        Other, 0x103dcea00, {{0.0, 0.0}, {393.0, 852.0}}
+          Other, 0x103c9c8f0, {{-393.0, -852.0}, {1179.0, 2556.0}}
+          Other, 0x103c9baf0, {{0.0, 0.0}, {393.0, 852.0}}
+            Other, 0x103c67a10, {{0.0, 0.0}, {393.0, 852.0}}
+              Other, 0x103c67d90, {{0.0, 0.0}, {393.0, 852.0}}
+                Other, 0x103c66c70, {{0.0, 0.0}, {393.0, 852.0}}
+                  Other, 0x103c55f90, {{0.0, 0.0}, {393.0, 852.0}}
+                    Other, 0x103c7de80, {{0.0, 0.0}, {393.0, 852.0}}
+                      Other, 0x103c67360, {{0.0, 0.0}, {393.0, 852.0}}
+                        Other, 0x103c79d10, {{0.0, 0.0}, {393.0, 852.0}}
+                          NavigationBar, 0x103c86af0, {{0.0, 59.0}, {393.0, 106.0}}, identifier: 'Automation'
+                            StaticText, 0x103c7aaf0, {{16.0, 116.7}, {185.0, 40.7}}, label: 'Automation'
+                          Other, 0x103c7b230, {{0.0, 0.0}, {393.0, 852.0}}
+                            Other, 0x103c9be60, {{0.0, 0.0}, {393.0, 852.0}}
+                              Other, 0x103c9d680, {{0.0, 0.0}, {393.0, 852.0}}
+                                Other, 0x103c9cfa0, {{0.0, 0.0}, {393.0, 852.0}}
+                                  Other, 0x103c99f50, {{0.0, 0.0}, {393.0, 852.0}}
+                                    Other, 0x103c9b760, {{0.0, 0.0}, {393.0, 852.0}}
+                                      Image, 0x103c7e520, {{174.7, 374.0}, {43.7, 53.7}}, label: 'custom.sparkles'
+                                      StaticText, 0x103c7e1d0, {{114.0, 374.0}, {165.0, 99.2}}, label: 'No Automations'
+                                      StaticText, 0x103c9c550, {{81.2, 476.2}, {230.7, 18.0}}, label: 'Make shortcuts run automatically.'
+                                      Button, 0x103c7e880, {{110.7, 514.3}, {171.7, 50.3}}, label: 'New Automation'
+                          Other, 0x103c7a090, {{0.0, 0.0}, {393.0, 852.0}}
+                            Other, 0x103c82a00, {{0.0, 0.0}, {393.0, 852.0}}
+                    Other, 0x103c69570, {{0.0, 769.0}, {393.0, 83.0}}
+                      Other, 0x103c6b160, {{0.0, 0.0}, {393.0, 852.0}}
+                        TabBar, 0x103c6bbe0, {{0.0, 769.0}, {393.0, 83.0}}, label: 'Tab Bar'
+                          Other, 0x103c86e50, {{56.0, 769.0}, {282.0, 62.0}}
+                            Other, 0x103c6b860, {{56.0, 769.0}, {96.7, 54.0}}
+                            Other, 0x103c6ade0, {{56.0, 769.0}, {282.0, 62.0}}
+                              Button, 0x103c66200, {{60.0, 773.0}, {96.7, 54.0}}, label: 'Library'
+                                Image, 0x103c6c2d0, {{93.0, 778.0}, {30.0, 31.3}}, identifier: 'rectangle.stack.fill', label: 'Album'
+                              Button, 0x103c79200, {{148.7, 773.0}, {96.7, 54.0}}, label: 'Automation', Selected
+                                Image, 0x103c87c30, {{183.7, 779.0}, {27.3, 27.7}}, identifier: 'deskclock.fill', label: 'deskclock.fill'
+                              Button, 0x103c521e0, {{237.3, 773.0}, {96.7, 54.0}}, label: 'Gallery'
+                                Image, 0x103c4bea0, {{272.3, 780.3}, {27.0, 25.0}}, identifier: 'square.grid.2x2.fill', label: 'grid 2x2'
+                            Other, 0x103c87530, {{148.7, 773.0}, {96.7, 54.0}}
+                              Other, 0x103c6aa40, {{148.7, 773.0}, {96.7, 54.0}}
+                                Other, 0x103c4e120, {{148.7, 773.0}, {96.7, 54.0}}
+                                Other, 0x103c4b960, {{148.7, 773.0}, {96.7, 54.0}}
+                                  Other, 0x103c52c50, {{148.7, 773.0}, {96.7, 54.0}}
+                                    Other, 0x103c65e90, {{148.7, 773.0}, {96.7, 54.0}}
+                                      Other, 0x103c546e0, {{148.7, 773.0}, {96.7, 54.0}}
+                                    Other, 0x103c676c0, {{148.7, 773.0}, {96.7, 54.0}}
+                                  Other, 0x103c66900, {{148.7, 773.0}, {96.7, 54.0}}
+                      Other, 0x103c66ff0, {{0.0, 769.0}, {393.0, 83.0}}
+                        Other, 0x103c6b500, {{0.0, 769.0}, {393.0, 83.0}}
+                          Other, 0x103c66570, {{0.0, 769.0}, {393.0, 83.0}}
+                            Other, 0x103c6f330, {{0.0, 769.0}, {393.0, 83.0}}
+                              Other, 0x103c878b0, {{0.0, 769.0}, {393.0, 83.0}}
+                                Other, 0x103ca1ad0, {{0.0, 769.0}, {393.0, 83.0}}
+              Other, 0x103ca10d0, {{0.0, 0.0}, {393.0, 852.0}}
+                Other, 0x103c8dd00, {{0.0, 0.0}, {393.0, 852.0}}
+      Other, 0x103c68b40, {{0.0, 0.0}, {393.0, 852.0}}
+        Other, 0x103c69200, {{-393.0, -852.0}, {1179.0, 2556.0}}
+        Other, 0x103c6c670, {{0.0, 59.0}, {393.0, 793.0}}
+          Other, 0x103c6e900, {{0.0, 59.0}, {393.0, 793.0}}
+            Other, 0x103c6a6b0, {{0.0, 59.0}, {393.0, 793.0}}
+              Other, 0x103c68460, {{0.0, 59.0}, {393.0, 793.0}}
+                NavigationBar, 0x103c68ea0, {{0.0, 75.0}, {393.0, 54.0}}, identifier: 'WFAppInFocusTriggerConfigurationView'
+                  Button, 0x103c871e0, {{16.0, 75.0}, {44.0, 44.0}}, identifier: 'BackButton', label: 'Back'
+                  Button, 0x103c68110, {{311.7, 79.0}, {61.3, 36.0}}, label: 'Next'
+                Other, 0x103c69c30, {{0.0, 59.0}, {393.0, 793.0}}
+                  Other, 0x103c6efe0, {{0.0, 59.0}, {393.0, 793.0}}
+                    Table, 0x103c6a330, {{0.0, 59.0}, {393.0, 793.0}}
+                      Other, 0x103c6f690, {{0.0, 129.0}, {393.0, 56.3}}, identifier: 'When'
+                        StaticText, 0x103c6ec70, {{20.0, 147.0}, {353.0, 26.3}}, label: 'When'
+                      Cell, 0x103c687d0, {{20.0, 185.3}, {353.0, 52.0}}
+                        Other, 0x103c8c0e0, {{20.0, 185.3}, {353.0, 52.0}}
+                          Other, 0x103c8b680, {{20.0, 185.3}, {353.0, 52.0}}
+                        StaticText, 0x103c8bd80, {{36.0, 201.3}, {31.0, 20.3}}, label: 'App'
+                        Other, 0x103ca1410, {{20.0, 236.3}, {353.0, 1.0}}
+                        StaticText, 0x103c6e5b0, {{288.0, 201.3}, {69.0, 20.3}}, label: 'Contacts'
+                      Other, 0x103c6df00, {{0.0, 254.7}, {393.0, 17.7}}
+                      Cell, 0x103c6c9f0, {{20.0, 272.3}, {353.0, 177.0}}
+                        Button, 0x103c69fd0, {{196.7, 272.3}, {176.3, 177.0}}, label: 'Is Closed'
+                          Image, 0x103c93ce0, {{254.7, 294.7}, {60.0, 51.7}}, identifier: 'xmark.app.fill', label: 'xmark.app.fill'
+                        Other, 0x103c6e270, {{20.0, 272.3}, {353.0, 177.0}}
+                          Other, 0x103c6d0a0, {{20.0, 272.3}, {353.0, 177.0}}
+                        Button, 0x103c6dbb0, {{20.0, 272.3}, {176.7, 177.0}}, label: 'Is Opened', Selected
+                          Image, 0x103c8f180, {{78.3, 294.7}, {60.0, 51.7}}, identifier: 'arrow.up.forward.app.fill', label: 'arrow.up.forward.app.fill'
+                        Other, 0x103c92f30, {{20.0, 448.3}, {353.0, 1.0}}
+                      Other, 0x103ca2520, {{0.0, 466.7}, {393.0, 17.7}}
+                      Cell, 0x103ca2f40, {{20.0, 484.3}, {353.0, 52.0}}
+                        Other, 0x103c6cd50, {{20.0, 484.3}, {353.0, 52.0}}
+                          Other, 0x103cd15e0, {{20.0, 484.3}, {353.0, 52.0}}
+                        StaticText, 0x103ccf6a0, {{36.0, 500.3}, {174.3, 20.3}}, label: 'Run After Confirmation'
+                        Other, 0x103c7d7c0, {{36.0, 535.3}, {321.0, 1.0}}
+                      Cell, 0x103cbb5b0, {{20.0, 536.3}, {353.0, 52.0}}, Selected
+                        Other, 0x103cb9ea0, {{20.0, 536.3}, {353.0, 52.0}}
+                          Other, 0x103cb9b10, {{20.0, 536.3}, {353.0, 52.0}}
+                        StaticText, 0x103cba790, {{36.0, 552.3}, {126.7, 20.3}}, label: 'Run Immediately'
+                        Other, 0x103cba410, {{36.0, 587.3}, {321.0, 1.0}}
+                        Button, 0x103cbab20, {{331.5, 553.7}, {19.0, 17.3}}, label: 'checkmark', Disabled
+                      Cell, 0x103cb8d00, {{20.0, 588.3}, {353.0, 52.0}}, value: 0
+                        Other, 0x103c7bc70, {{20.0, 588.3}, {353.0, 52.0}}
+                          Other, 0x103c7bff0, {{20.0, 588.3}, {353.0, 52.0}}
+                        StaticText, 0x103c818f0, {{36.0, 588.3}, {246.0, 52.0}}, label: 'Notify When Run'
+                        Other, 0x103c893c0, {{20.0, 639.3}, {353.0, 1.0}}
+                        Switch, 0x103cbd8f0, {{290.0, 600.3}, {63.0, 28.0}}, label: 'Notify When Run', value: 0
+                      Other, 0x103cbb230, {{360.0, 129.0}, {30.0, 668.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                        Other, 0x103cbb940, {{387.0, 324.3}, {3.0, 469.7}}
+                      Other, 0x103cbbcc0, {{55.0, 785.0}, {283.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                        Other, 0x103cbc060, {{3.0, 812.0}, {387.0, 3.0}}
+                Other, 0x103cbc3e0, {{0.0, 59.0}, {393.0, 793.0}}
+                  Other, 0x103cbc760, {{0.0, 59.0}, {393.0, 793.0}}
+    Window, 0x103cbaeb0, {{0.0, 0.0}, {393.0, 852.0}}
+      Other, 0x103cbd1e0, {{0.0, 0.0}, {393.0, 852.0}}
+        Other, 0x103cbce60, {{0.0, 0.0}, {393.0, 852.0}}
+Path to element:
+ →Application, 0x103d98a70, pid: 17502, label: 'Shortcuts'
+Query chain:
+ →Find: Application 'com.apple.shortcuts'
+  Output: {
+    Application, 0x103b951e0, pid: 17502, label: 'Shortcuts'
+  }

@@ -18,7 +18,7 @@ xcrun simctl launch "$UDID" com.apple.Preferences > /dev/null; sleep 4
 xcrun simctl io "$UDID" screenshot capturas/isla.png 2>/dev/null
 # El pase «vencido» dura 1 minuto y luego la isla debe ponerse roja sola.
 xcrun simctl launch --terminate-running-process "$UDID" $ID -demo vencido > /dev/null; sleep 5
-xcrun simctl launch "$UDID" com.apple.Preferences > /dev/null; sleep 66
+xcrun simctl launch "$UDID" com.apple.Preferences > /dev/null; sleep 125
 xcrun simctl io "$UDID" screenshot capturas/isla-vencida.png 2>/dev/null
 xcrun simctl uninstall "$UDID" $ID
 

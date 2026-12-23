@@ -283,12 +283,12 @@ struct RecorridoView: View {
     /// Zona iluminada, recortada a lo que cabe en pantalla.
     private func hueco(en area: CGSize) -> CGRect {
         guard let marco = router.marcos[paso.parte], marco.width > 1 else { return .zero }
-        let visible = CGRect(x: 6, y: 50, width: area.width - 12, height: area.height - 140)
-        return marco.insetBy(dx: -8, dy: -8).intersection(visible)
+        let visible = CGRect(x: 5, y: 50, width: area.width - 10, height: area.height - 140)
+        return marco.insetBy(dx: -10, dy: -10).intersection(visible)
     }
 
     private func sombra(_ marco: CGRect) -> some View {
-        let forma = RoundedRectangle(cornerRadius: 30, style: .continuous)
+        let forma = RoundedRectangle(cornerRadius: 24, style: .continuous)
         return Color.black.opacity(0.74)
             .overlay {
                 if !marco.isNull && marco.height > 1 {

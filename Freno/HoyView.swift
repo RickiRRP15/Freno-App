@@ -177,7 +177,7 @@ struct HoyView: View {
                 Image(systemName: "flame.fill")
                     .font(.system(size: 36))
                     .foregroundStyle(dias > 0 ? AnyShapeStyle(Tema.gradiente) : AnyShapeStyle(Tema.texto2))
-                    .symbolEffect(.breathe, isActive: dias > 0)
+                    .symbolEffect(.breathe.plain, isActive: dias > 0)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(dias == 0 ? "Sin racha todavía" : plural(dias, "día de racha", "días de racha"))
                         .font(Tema.texto(.title3, .bold))

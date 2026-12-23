@@ -23,16 +23,16 @@ struct GaleriaWidgets: View {
                 )
                 HStack(spacing: 14) {
                     casa(.chico) { WidgetEnfoque(resumen: r, fecha: Date(), tamano: .chico) }
-                    casa(.chico) { WidgetFrenos(resumen: r, tamano: .chico) }
+                    casa(.chico, color: Tema.exito) { WidgetFrenos(resumen: r, tamano: .chico) }
                 }
                 casa(.mediano) { WidgetEnfoque(resumen: r, fecha: Date(), tamano: .mediano) }
-                casa(.mediano) { WidgetFrenos(resumen: r, tamano: .mediano) }
+                casa(.mediano, color: Tema.exito) { WidgetFrenos(resumen: r, tamano: .mediano) }
                 HStack(spacing: 14) {
                     casa(.chico) { WidgetLimites(resumen: r, tamano: .chico) }
                     casa(.chico) { WidgetRacha(resumen: r, tamano: .chico) }
                 }
                 casa(.mediano) { WidgetLimites(resumen: r, tamano: .mediano) }
-                casa(.grande) { WidgetFrenos(resumen: r, tamano: .grande) }
+                casa(.grande, color: Tema.exito) { WidgetFrenos(resumen: r, tamano: .grande) }
 
                 pasos(
                     "En la pantalla bloqueada",
@@ -70,14 +70,14 @@ struct GaleriaWidgets: View {
         .padding(.top, 6)
     }
 
-    private func casa<V: View>(_ t: TamanoWidget, @ViewBuilder _ vista: () -> V) -> some View {
+    private func casa<V: View>(_ t: TamanoWidget, color: Color = Tema.acento, @ViewBuilder _ vista: () -> V) -> some View {
         let alto: CGFloat = t == .grande ? 362 : 164
         return vista()
             .foregroundStyle(.white)
             .padding(16)
             .frame(maxWidth: t == .chico ? 164 : .infinity)
             .frame(height: alto)
-            .background(FondoWidget())
+            .background(FondoWidget(color: color))
             .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Tema.borde))
             .allowsHitTesting(false)

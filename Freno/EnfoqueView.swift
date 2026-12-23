@@ -9,9 +9,6 @@ struct EnfoqueView: View {
     @AppStorage(K.personalDescanso) private var personalDescanso = 10
     @AppStorage(K.respirarAntes) private var respirarAntes = false
 
-    @State private var decidirFin = false
-    @State private var elegirDistraccion = false
-
     private var tecnica: TecnicaEnfoque { TecnicaEnfoque(rawValue: tecnicaRaw) ?? .pomodoro }
     private var plan: PlanEnfoque { tecnica.plan(personalEnfoque: personalEnfoque, personalDescanso: personalDescanso) }
 
@@ -22,11 +19,7 @@ struct EnfoqueView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
                         if let bloque = store.bloque {
-                            SesionEnCurso(
-                                bloque: bloque, ahora: linea.date,
-                                alDistraerse: { elegirDistraccion = true },
-                                alParar: { decidirFin = true }
-                            )
+                            SesionEnCurso(bloque: bloque, ahora: linea.date)
                         } else {
                             elegir.parteGuia(.enfoque)
                             empezar
@@ -42,21 +35,6 @@ struct EnfoqueView: View {
             .background(FondoFreno(color: store.bloque?.esEnfoque == false ? Tema.exito : Tema.acento))
             .navigationTitle("Enfoque")
             .animation(.spring(response: 0.5, dampingFraction: 0.86), value: store.bloque)
-            .confirmationDialog("¿Qué te sacó?", isPresented: $elegirDistraccion, titleVisibility: .visible) {
-                ForEach(["El celular", "Ruido", "Un pensamiento", "Otra persona"], id: \.self) { motivo in
-                    Button(motivo) { store.anotarDistraccion(motivo) }
-                }
-                Button("Cancelar", role: .cancel) {}
-            } message: {
-                Text("Se anota y el reloj sigue. Vuelve a lo que hacías.")
-            }
-            .confirmationDialog("¿Parar este bloque?", isPresented: $decidirFin, titleVisibility: .visible) {
-                Button("Pasar al descanso") { store.siguienteBloque() }
-                Button("Terminar la sesión", role: .destructive) { store.terminarSesion() }
-                Button("Seguir enfocado", role: .cancel) {}
-            } message: {
-                Text("Cuentan los minutos que hiciste, pero no el bloque completo.")
-            }
         }
         .onChange(of: tecnicaRaw) { store.publicar() }
         .onChange(of: personalEnfoque) { store.publicar() }
@@ -181,9 +159,9 @@ struct EnfoqueView: View {
 private struct SesionEnCurso: View {
     let bloque: BloqueEnfoque
     let ahora: Date
-    let alDistraerse: () -> Void
-    let alParar: () -> Void
 
+    @State private var decidirFin = false
+    @State private var elegirDistraccion = false
     @State private var store = Store.shared
 
     private static let consejos = [
@@ -266,9 +244,24 @@ private struct SesionEnCurso: View {
     private var botones: some View {
         VStack(spacing: 12) {
             if corriendo && bloque.esEnfoque {
-                Button(action: alDistraerse) { Label("Me distraje", systemImage: "bubble.left.and.exclamationmark.bubble.right.fill") }
+                Button { elegirDistraccion = true } label: { Label("Me distraje", systemImage: "arrow.uturn.backward") }
                     .buttonStyle(EstiloBotonCristal())
-                BotonMantener(texto: "Mantén presionado para parar", segundos: 3, accion: alParar)
+                    .confirmationDialog("¿Qué te sacó?", isPresented: $elegirDistraccion, titleVisibility: .visible) {
+                        ForEach(["El celular", "Ruido", "Un pensamiento", "Otra persona"], id: \.self) { motivo in
+                            Button(motivo) { store.anotarDistraccion(motivo) }
+                        }
+                        Button("Cancelar", role: .cancel) {}
+                    } message: {
+                        Text("Se anota y el reloj sigue.")
+                    }
+                BotonMantener(texto: "Mantén presionado para parar", segundos: 3) { decidirFin = true }
+                    .confirmationDialog("¿Parar este bloque?", isPresented: $decidirFin, titleVisibility: .visible) {
+                        Button("Pasar al descanso") { store.siguienteBloque() }
+                        Button("Terminar la sesión", role: .destructive) { store.terminarSesion() }
+                        Button("Seguir enfocado", role: .cancel) {}
+                    } message: {
+                        Text("Cuentan los minutos que hiciste, pero no el bloque completo.")
+                    }
             } else {
                 Button { store.siguienteBloque() } label: { Label(bloque.textoSiguiente, systemImage: "play.fill") }
                     .buttonStyle(EstiloBotonLleno(color: bloque.esEnfoque ? Tema.exito : Tema.acento))

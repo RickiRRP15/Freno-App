@@ -133,8 +133,48 @@ final class RecorridoCompleto: XCTestCase {
         }
         abrir("bloquecorto")
         tocar("Widgets")
-        app.swipeUp()
         foto("w6-corriendo")
+    }
+
+    /// Pone los widgets en la pantalla de inicio de verdad. El diálogo de iOS cambia entre versiones:
+    /// si algo no aparece, deja la foto y sigue.
+    func testWidgetsEnLaPantallaDeInicio() {
+        abrir("bloquecorto")
+        Thread.sleep(forTimeInterval: 2)
+        let casa = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 2)
+        func poner(_ paginas: Int, _ nombre: String) {
+            casa.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.62)).press(forDuration: 2)
+            guard casa.buttons["Edit"].waitForExistence(timeout: 6) else { return foto("h-sin-editar-\(nombre)") }
+            casa.buttons["Edit"].tap()
+            guard casa.buttons["Add Widget"].waitForExistence(timeout: 5) else { return foto("h-sin-menu-\(nombre)") }
+            casa.buttons["Add Widget"].tap()
+            let buscar = casa.searchFields.firstMatch
+            guard buscar.waitForExistence(timeout: 10) else { return foto("h-sin-buscar-\(nombre)") }
+            buscar.tap()
+            buscar.typeText("Freno")
+            Thread.sleep(forTimeInterval: 2)
+            foto("h-galeria-\(nombre)")
+            let fila = casa.descendants(matching: .any).matching(NSPredicate(format: "label == 'Freno' AND elementType != 49")).allElementsBoundByIndex.last
+            guard let fila, fila.isHittable else { return foto("h-sin-fila-\(nombre)") }
+            fila.tap()
+            Thread.sleep(forTimeInterval: 2)
+            for _ in 0..<paginas {
+                casa.swipeLeft()
+                Thread.sleep(forTimeInterval: 0.8)
+            }
+            foto("h-vista-\(nombre)")
+            let agregar = casa.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget'")).firstMatch
+            guard agregar.waitForExistence(timeout: 5) else { return foto("h-sin-agregar-\(nombre)") }
+            agregar.tap()
+            Thread.sleep(forTimeInterval: 2)
+            XCUIDevice.shared.press(.home)
+            Thread.sleep(forTimeInterval: 2)
+        }
+        poner(1, "1")
+        poner(3, "2")
+        foto("h1-inicio", espera: 4)
     }
 
     func testPantallasSecundarias() {

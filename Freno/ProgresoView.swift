@@ -274,12 +274,12 @@ private struct GraficaHoras: View {
                         .cornerRadius(4)
                         .foregroundStyle(hora == pico ? Tema.rosa : Color.white.opacity(0.28))
                     }
-                    .chartXScale(domain: -1...24)
+                    .chartXScale(domain: -2...25)
                     .chartYAxis(.hidden)
                     .chartXAxis {
                         AxisMarks(values: [0, 6, 12, 18]) { valor in
                             AxisValueLabel(anchor: .top) {
-                                if let h = valor.as(Int.self) { Text(formatoHora(h)) }
+                                if let h = valor.as(Int.self) { Text(formatoHora(h)).fixedSize() }
                             }
                         }
                     }

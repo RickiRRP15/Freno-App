@@ -1,0 +1,3 @@
+** TEST EXECUTE FAILED **
+/Users/runner/work/Freno-App/Freno-App/FrenoPruebas/RecorridoCompleto.swift:242: error: -[FrenoPruebas.RecorridoCompleto testFrenarDesdeOtraApp] : XCTAssertTrue failed - La pausa se quedó en segundo plano
+Test Case '-[FrenoPruebas.RecorridoCompleto testFrenarDesdeOtraApp]' failed (192.056 seconds).

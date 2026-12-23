@@ -17,7 +17,7 @@ jobs:
   compilar:
     name: Compilar Freno.ipa
     runs-on: macos-15
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -68,7 +68,7 @@ jobs:
     name: Pruebas y capturas en el simulador
     needs: compilar
     runs-on: macos-15
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 

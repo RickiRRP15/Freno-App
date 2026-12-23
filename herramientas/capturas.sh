@@ -28,7 +28,7 @@ xcodebuild -project Freno.xcodeproj -scheme Freno -destination "id=$UDID" -deriv
 ESTADO=$?
 grep -E "Test Case.*(passed|failed)|error:|\*\* TEST" capturas/pruebas-completo.txt | sort -u | tee capturas/pruebas.txt
 rm capturas/pruebas-completo.txt
-cp /tmp/freno-capturas/*.png capturas/ 2>/dev/null
+cp /tmp/freno-capturas/* capturas/ 2>/dev/null
 for f in capturas/*.png; do sips -Z 1000 "$f" > /dev/null; done
 ls "$HOME/Library/Logs/DiagnosticReports" 2>/dev/null | grep -i freno > capturas/cierres.txt
 exit $ESTADO

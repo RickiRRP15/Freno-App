@@ -7,7 +7,7 @@ struct AppsView: View {
     var body: some View {
         let activas = Ajustes.parse(activasRaw)
         let resto = AppObjetivo.allCases.filter { !activas.contains($0) }
-        NavigationStack {
+        Group {
             List {
                 Section {
                     VStack(alignment: .leading, spacing: 6) {
@@ -17,7 +17,6 @@ struct AppsView: View {
                             .foregroundStyle(Tema.texto2)
                     }
                     .padding(.vertical, 6)
-                    .parteGuia(.apps)
                 }
                 .listRowBackground(Tema.tarjeta)
 
@@ -30,7 +29,7 @@ struct AppsView: View {
             }
             .scrollContentBackground(.hidden)
             .background(FondoFreno())
-            .navigationTitle("Apps")
+            .navigationTitle("Apps frenadas")
         }
     }
 
@@ -183,13 +182,19 @@ struct PasosAtajos: View {
             ? (es ? "Se abre" : "Is Opened")
             : (es ? "Se cierra" : "Is Closed")
         let quitar = tipo == .cerrar ? " Quita **\(es ? "Se abre" : "Is Opened")**." : ""
-        return [
+        let comunes = [
             "Abre \(es ? "**Atajos**" : "**Shortcuts**") y toca **\(es ? "Automatización" : "Automation")** abajo.",
-            "Toca **+** y elige **App**.",
-            "En **\(es ? "Seleccionar" : "Choose")**, marca **\(nombre)**. Deja marcado **\(evento)**.\(quitar)",
-            "Marca **\(es ? "Ejecutar inmediatamente" : "Run Immediately")** y toca **\(es ? "Siguiente" : "Next")**.",
-            "Busca **Freno** y elige la acción **\(tipo == .abrir ? "Frenar app" : "Salí de la app")**. Si te pregunta antes, toca **\(es ? "Nueva automatización vacía" : "New Blank Automation")**.",
-            "En la acción, toca **App** y elige **\(nombre == "la app" ? "la misma app" : nombre)**. Confirma arriba a la derecha."
+            "Toca **\(es ? "Nueva automatización" : "New Automation")**, o **+** si ya tienes otras. En el buscador escribe **App** y elígela.",
+            "En **\(es ? "Seleccionar" : "Choose")**, marca **\(nombre)** y confirma con ✓. Deja marcado **\(evento)**.\(quitar)",
+            "Marca **\(es ? "Ejecutar inmediatamente" : "Run Immediately")** y toca **\(es ? "Siguiente" : "Next")**."
+        ]
+        // Con atajo propio se elige directo; las demás necesitan la acción y decirle qué app es.
+        if tipo == .abrir, app?.tieneAtajo ?? true {
+            return comunes + ["En el buscador escribe **Freno** y toca **Frenar \(app?.nombre ?? "Instagram")**. Ya está."]
+        }
+        return comunes + [
+            "Toca **\(es ? "Crear atajo nuevo" : "Create New Shortcut")**, busca **Freno** y elige la acción **\(tipo == .abrir ? "Frenar app" : "Salí de la app")**.",
+            "En la acción, toca **App** y elige **\(nombre == "la app" ? "la misma app" : nombre)**. Confirma con ✓."
         ]
     }
 

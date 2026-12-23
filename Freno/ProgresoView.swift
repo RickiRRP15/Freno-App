@@ -241,10 +241,6 @@ private struct GraficaDias: View {
     }
 }
 
-extension String {
-    var capitalizado: String { prefix(1).uppercased() + dropFirst() }
-}
-
 // MARK: - Horas del día
 
 private struct GraficaHoras: View {

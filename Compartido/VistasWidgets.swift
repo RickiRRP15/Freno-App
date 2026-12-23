@@ -53,11 +53,12 @@ private struct AnilloWidget: View {
 /// Cuenta atrás que el sistema mueve solo, sin despertar al widget.
 private struct Cuenta: View {
     let bloque: BloqueEnfoque
+    var alineada: TextAlignment = .center
 
     var body: some View {
         Text(timerInterval: bloque.inicio...max(bloque.inicio, bloque.fin), countsDown: true)
             .monospacedDigit()
-            .multilineTextAlignment(.center)
+            .multilineTextAlignment(alineada)
     }
 }
 
@@ -264,9 +265,8 @@ struct WidgetEnfoque: View {
                         .foregroundStyle(Tema.texto2)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
-                    Cuenta(bloque: b)
+                    Cuenta(bloque: b, alineada: .leading)
                         .font(Tema.titulo(42))
-                        .multilineTextAlignment(.leading)
                         .minimumScaleFactor(0.6)
                         .lineLimit(1)
                     PuntosRonda(hechos: b.hechosEnRonda(fecha), color: color(b))
@@ -342,7 +342,7 @@ struct WidgetEnfoque: View {
                 Label(b.titulo, systemImage: b.esEnfoque ? "scope" : "cup.and.saucer.fill")
                     .font(Tema.texto(.headline, .bold))
                     .widgetAccentable()
-                Cuenta(bloque: b).font(Tema.texto(.title2, .heavy))
+                Cuenta(bloque: b, alineada: .leading).font(Tema.texto(.title2, .heavy))
                 ProgressView(timerInterval: b.inicio...max(b.inicio, b.fin), countsDown: true, label: { EmptyView() }, currentValueLabel: { EmptyView() })
             case .terminado(let b):
                 Label(b.esEnfoque ? "Bloque \(b.numero) listo" : "Fin del descanso", systemImage: "checkmark.circle.fill")
@@ -539,4 +539,141 @@ struct WidgetRacha: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
     }
+}
+
+// MARK: - Hábitos
+
+struct WidgetHabitos: View {
+    let resumen: ResumenFreno
+    let fecha: Date
+    let tamano: TamanoWidget
+
+    private var tocan: [ResumenFreno.Habito] { resumen.habitosDe(fecha) }
+    private var hechos: Int { tocan.filter(\.hecho).count }
+    private var completo: Bool { !tocan.isEmpty && hechos == tocan.count }
+    private var parte: Double { tocan.isEmpty ? 0 : Double(hechos) / Double(tocan.count) }
+    /// Primero lo que falta.
+    private var ordenados: [ResumenFreno.Habito] { tocan.filter { !$0.hecho } + tocan.filter(\.hecho) }
+
+    var body: some View {
+        switch tamano {
+        case .chico: chico
+        case .mediano: lista(3, rayitas: false)
+        case .grande: lista(6, rayitas: tocan.count <= 5)
+        case .circular:
+            Gauge(value: parte) {
+                Image(systemName: "checkmark")
+            } currentValueLabel: {
+                Text("\(hechos)/\(tocan.count)").font(.system(.headline, design: .rounded).weight(.heavy))
+            }
+            .gaugeStyle(.accessoryCircularCapacity)
+            .widgetAccentable()
+        case .rectangular:
+            VStack(alignment: .leading, spacing: 1) {
+                Label(titulo, systemImage: completo ? "checkmark.circle.fill" : "checkmark.circle")
+                    .font(Tema.texto(.headline, .bold))
+                    .widgetAccentable()
+                ForEach(tocan.filter { !$0.hecho }.prefix(2)) { h in
+                    Text(h.unidad.isEmpty ? h.nombre : "\(h.nombre) \(h.meta) \(h.unidad)").font(Tema.texto(.subheadline))
+                }
+                if completo { Text("Día completo").font(Tema.texto(.subheadline)) }
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        case .linea:
+            Label(titulo, systemImage: "checkmark.circle")
+        }
+    }
+
+    private var titulo: String { tocan.isEmpty ? "Hoy no toca" : "\(hechos) de \(plural(tocan.count, "hábito", "hábitos"))" }
+
+    private var chico: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Hábitos").font(Tema.texto(.subheadline, .semibold)).foregroundStyle(Tema.texto2)
+            HStack(alignment: .firstTextBaseline, spacing: 5) {
+                Text("\(hechos)").font(Tema.titulo(42)).foregroundStyle(completo ? Tema.exito : .white).widgetAccentable()
+                Text("de \(tocan.count)").font(Tema.texto(.headline, .bold)).foregroundStyle(Tema.texto2)
+            }
+            Spacer(minLength: 4)
+            HStack(spacing: 8) {
+                ForEach(ordenados.prefix(3)) { boton($0, lado: 38, icono: true) }
+                Spacer(minLength: 0)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    @ViewBuilder
+    private func lista(_ maximo: Int, rayitas: Bool) -> some View {
+        if tocan.isEmpty {
+            Label(resumen.habitos.isEmpty ? "Crea tus hábitos en Freno" : "Hoy no te toca ninguno", systemImage: "checkmark.circle")
+                .font(Tema.texto(.subheadline, .semibold))
+        } else {
+            VStack(alignment: .leading, spacing: tamano == .grande ? 14 : 8) {
+                if tamano == .grande {
+                    HStack {
+                        Text(completo ? "Día completo" : "Hábitos de hoy").font(Tema.texto(.headline, .bold))
+                        Spacer()
+                        Text("\(hechos) de \(tocan.count)").font(Tema.texto(.headline, .bold)).foregroundStyle(completo ? Tema.exito : Tema.texto2)
+                    }
+                }
+                ForEach(ordenados.prefix(maximo)) { h in
+                    VStack(spacing: 6) {
+                        HStack(spacing: 10) {
+                            Image(systemName: h.icono).font(.system(size: 16, weight: .bold)).foregroundStyle(tinte(h)).frame(width: 24)
+                            Text(h.unidad.isEmpty ? h.nombre : "\(h.nombre) \(h.meta) \(h.unidad)")
+                                .font(Tema.texto(.subheadline, .semibold))
+                                .foregroundStyle(h.hecho ? Tema.texto2 : .white)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.75)
+                            Spacer(minLength: 4)
+                            HStack(spacing: 2) {
+                                Image(systemName: "flame.fill").font(.caption2)
+                                Text("\(h.racha)").font(Tema.texto(.footnote, .bold)).monospacedDigit()
+                            }
+                            .foregroundStyle(h.racha > 0 ? Tema.acento : Color.white.opacity(0.3))
+                            boton(h, lado: 34, icono: false)
+                        }
+                        if rayitas { rayas(h) }
+                    }
+                }
+                if tamano == .grande { Spacer(minLength: 0) }
+            }
+            .frame(maxHeight: .infinity)
+        }
+    }
+
+    private func rayas(_ h: ResumenFreno.Habito) -> some View {
+        HStack(spacing: 4) {
+            ForEach(Array(h.ultimos.enumerated()), id: \.offset) { _, e in
+                Capsule()
+                    .fill(e == .hecho ? tinte(h) : Color.white.opacity(e == .falta ? 0.18 : 0.08))
+                    .frame(height: e == .noToca ? 4 : 10)
+                    .frame(maxWidth: .infinity)
+            }
+        }
+        .frame(height: 10)
+    }
+
+    private func boton(_ h: ResumenFreno.Habito, lado: CGFloat, icono: Bool) -> some View {
+        Button(intent: MarcarHabitoIntent(habito: h.id)) {
+            ZStack {
+                Circle().stroke(Color.white.opacity(0.16), lineWidth: 3)
+                Circle()
+                    .trim(from: 0, to: h.parte)
+                    .stroke(tinte(h), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                if h.hecho { Circle().fill(tinte(h).gradient) }
+                Image(systemName: h.hecho || !icono ? "checkmark" : h.icono)
+                    .font(.system(size: lado * 0.38, weight: .black))
+                    .foregroundStyle(h.hecho ? .black : (icono ? tinte(h) : .white.opacity(0.35)))
+            }
+            .frame(width: lado, height: lado)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(h.hecho ? "\(h.nombre), hecho" : "Marcar \(h.nombre)")
+    }
+
+    private func tinte(_ h: ResumenFreno.Habito) -> Color { Color(red: h.rgb[0], green: h.rgb[1], blue: h.rgb[2]) }
 }

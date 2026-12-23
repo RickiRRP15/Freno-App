@@ -10,6 +10,7 @@ struct FrenoIslaBundle: WidgetBundle {
         FrenosWidget()
         LimitesWidget()
         RachaWidget()
+        HabitosWidget()
         ControlEnfoque()
     }
 }
@@ -153,6 +154,17 @@ struct RachaWidget: Widget {
         .configurationDisplayName("Racha")
         .description("Días seguidos sin pasarte de tus límites.")
         .supportedFamilies([.systemSmall, .accessoryCircular, .accessoryInline])
+    }
+}
+
+struct HabitosWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "habitos", provider: Proveedor()) { m in
+            Marco(enlace: "habitos", color: Tema.noche) { WidgetHabitos(resumen: m.resumen, fecha: m.date, tamano: $0) }
+        }
+        .configurationDisplayName("Hábitos")
+        .description("Marca tus hábitos desde aquí y no rompas la racha.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 }
 

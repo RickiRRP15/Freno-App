@@ -19,7 +19,7 @@ struct Orbe: View {
             if quieto || menosMovimiento {
                 cuadro(3.2)
             } else {
-                TimelineView(.animation) { cuadro($0.date.timeIntervalSinceReferenceDate) }
+                TimelineView(.animation(minimumInterval: 1.0 / 60)) { cuadro($0.date.timeIntervalSinceReferenceDate) }
             }
         }
         .frame(width: tamano, height: tamano)
@@ -147,6 +147,7 @@ struct Chispas: View {
     }
 
     @State private var inicio = Date()
+    @State private var viva = true
     @Environment(\.accessibilityReduceMotion) private var menosMovimiento
 
     private static let lista: [Chispa] = (0..<56).map { i in
@@ -157,7 +158,7 @@ struct Chispas: View {
     }
 
     var body: some View {
-        if !menosMovimiento {
+        if !menosMovimiento && viva {
             TimelineView(.animation) { linea in
                 Canvas { contexto, area in
                     dibujar(contexto, area, linea.date.timeIntervalSince(inicio))
@@ -165,6 +166,11 @@ struct Chispas: View {
             }
             .allowsHitTesting(false)
             .accessibilityHidden(true)
+            // Al terminar se quita: una animación invisible también gasta batería.
+            .task {
+                try? await Task.sleep(for: .seconds(1.8))
+                if !Task.isCancelled { viva = false }
+            }
         }
     }
 

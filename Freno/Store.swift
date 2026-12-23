@@ -145,7 +145,8 @@ final class Store {
         PlanPausa.calcular(
             aperturas: aperturasHoy(app),
             limite: Ajustes.limite(app),
-            noche: Ajustes.esHorarioNoche()
+            noche: Ajustes.esHorarioNoche(),
+            frenoExtra: Ajustes.habitosPrimero && !Habitos.shared.pendientesHoy.isEmpty
         )
     }
 
@@ -456,7 +457,8 @@ final class Store {
             },
             bloque: bloque,
             tecnica: Ajustes.tecnica,
-            planPersonal: Ajustes.plan(.personal)
+            planPersonal: Ajustes.plan(.personal),
+            habitos: Habitos.shared.resumen()
         )
     }
 }
@@ -469,7 +471,7 @@ struct SolicitudPausa: Identifiable, Equatable {
     var esPrueba: Bool = false
 }
 
-enum Pestana: Hashable { case hoy, enfoque, progreso, apps, ajustes }
+enum Pestana: Hashable { case hoy, habitos, enfoque, progreso, ajustes }
 
 @MainActor
 @Observable
@@ -480,6 +482,8 @@ final class Router {
     var pestana: Pestana = .hoy
     var mostrarTutorial = false
     var mostrarRespiracion = false
+    /// Lista de apps frenadas, dentro de Ajustes.
+    var mostrarApps = false
     /// Paso del recorrido por la interfaz; nil si no está activo.
     var pasoRecorrido: Int? = nil
     /// Posición en pantalla de las partes que señala el recorrido.
@@ -500,9 +504,14 @@ final class Router {
         pausa = nil
     }
 
+    func irAApps() {
+        pestana = .ajustes
+        mostrarApps = true
+    }
+
     func probarPausa(_ app: AppObjetivo) {
         pausa = SolicitudPausa(app: app, esPrueba: true)
     }
 }
 
-enum ParteGuia: Hashable { case resumen, enfoque, appsHoy, progreso, apps, ajustes }
+enum ParteGuia: Hashable { case resumen, habitos, enfoque, appsHoy, progreso, apps, ajustes }

@@ -70,3 +70,26 @@ struct CerrarPaseIntent: LiveActivityIntent {
         return .result()
     }
 }
+
+/// El botón de un hábito en los widgets: lo marca sin abrir la app.
+struct MarcarHabitoIntent: LiveActivityIntent {
+    static let title: LocalizedStringResource = "Marcar hábito"
+    static let isDiscoverable = false
+
+    @Parameter(title: "Hábito")
+    var habito: String
+
+    init() {}
+
+    init(habito: String) {
+        self.habito = habito
+    }
+
+    func perform() async throws -> some IntentResult {
+        #if !FRENO_ISLA
+        let id = habito
+        await MainActor.run { Habitos.shared.completar(id) }
+        #endif
+        return .result()
+    }
+}

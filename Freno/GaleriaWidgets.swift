@@ -4,7 +4,11 @@ import SwiftUI
 struct GaleriaWidgets: View {
     private var resumen: ResumenFreno {
         let r = Store.shared.resumen()
-        return r.apps.isEmpty ? .ejemplo : r
+        guard r.apps.isEmpty else { return r }
+        // Sin apps conectadas los widgets saldrían en cero: se muestran con datos de ejemplo.
+        var ejemplo = ResumenFreno.ejemplo
+        ejemplo.habitos = r.habitos
+        return ejemplo
     }
 
     var body: some View {
@@ -25,6 +29,7 @@ struct GaleriaWidgets: View {
                     casa(.chico) { WidgetEnfoque(resumen: r, fecha: Date(), tamano: .chico) }
                     casa(.chico, color: Tema.exito) { WidgetFrenos(resumen: r, tamano: .chico) }
                 }
+                casa(.mediano, color: Tema.noche) { WidgetHabitos(resumen: r, fecha: Date(), tamano: .mediano) }
                 casa(.mediano) { WidgetEnfoque(resumen: r, fecha: Date(), tamano: .mediano) }
                 casa(.mediano, color: Tema.exito) { WidgetFrenos(resumen: r, tamano: .mediano) }
                 HStack(spacing: 14) {
@@ -32,6 +37,7 @@ struct GaleriaWidgets: View {
                     casa(.chico) { WidgetRacha(resumen: r, tamano: .chico) }
                 }
                 casa(.mediano) { WidgetLimites(resumen: r, tamano: .mediano) }
+                casa(.grande, color: Tema.noche) { WidgetHabitos(resumen: r, fecha: Date(), tamano: .grande) }
                 casa(.grande, color: Tema.exito) { WidgetFrenos(resumen: r, tamano: .grande) }
 
                 pasos(
@@ -89,11 +95,11 @@ struct GaleriaWidgets: View {
             HStack(spacing: 16) {
                 redondo { WidgetEnfoque(resumen: r, fecha: Date(), tamano: .circular) }
                 redondo { WidgetFrenos(resumen: r, tamano: .circular) }
-                redondo { WidgetRacha(resumen: r, tamano: .circular) }
+                redondo { WidgetHabitos(resumen: r, fecha: Date(), tamano: .circular) }
             }
             HStack(spacing: 18) {
                 WidgetEnfoque(resumen: r, fecha: Date(), tamano: .rectangular)
-                WidgetLimites(resumen: r, tamano: .rectangular)
+                WidgetHabitos(resumen: r, fecha: Date(), tamano: .rectangular)
             }
             .frame(height: 66)
         }

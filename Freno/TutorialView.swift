@@ -28,7 +28,7 @@ struct TutorialView: View {
                texto: "Mientras dure tu pase, la cuenta corre en la isla dinámica. Cuando se acaba, se pone roja.",
                color: Tema.rosa),
         Pagina(titulo: "Conéctalo con Atajos",
-               texto: "El iPhone le avisa a Freno con una automatización de Atajos. Haces una por cada app; los pasos están en la pestaña Apps.",
+               texto: "El iPhone le avisa a Freno con una automatización de Atajos. Haces una por cada app; los pasos están en Ajustes, en «Apps frenadas».",
                color: Tema.aviso)
     ]
 
@@ -241,12 +241,14 @@ struct PasoRecorrido {
                       texto: "El orbe cuenta tus frenos. Está verde si vas bien, amarillo si te queda poco margen y rojo si te pasaste."),
         PasoRecorrido(parte: .appsHoy, pestana: .hoy, titulo: "Tus apps y sus límites",
                       texto: "Aquí ves cuántas veces entraste a cada una y cuánto queda de tu pase."),
+        PasoRecorrido(parte: .habitos, pestana: .habitos, titulo: "Tus hábitos",
+                      texto: "Toca el círculo de cada uno cuando lo cumplas. La llama cuenta tu racha y las rayitas son tus últimos días. Con + creas los que quieras."),
         PasoRecorrido(parte: .enfoque, pestana: .enfoque, titulo: "Enfócate por bloques",
                       texto: "Elige una técnica y empieza. Durante el bloque tus apps frenadas no abren; al terminar te toca descanso. Abajo está la respiración 4-7-8."),
         PasoRecorrido(parte: .progreso, pestana: .progreso, titulo: "Tu progreso",
                       texto: "El tiempo que no gastaste, tu hora más débil y tu racha. Toca una barra para ver ese día."),
-        PasoRecorrido(parte: .apps, pestana: .apps, titulo: "Conecta tus apps",
-                      texto: "Entra en cada app para ponerle límite y seguir los pasos de Atajos. Empieza por la que más te roba tiempo."),
+        PasoRecorrido(parte: .apps, pestana: .ajustes, titulo: "Conecta tus apps",
+                      texto: "Aquí eliges cada app, le pones límite y sigues los pasos de Atajos. Empieza por la que más te roba tiempo."),
         PasoRecorrido(parte: .ajustes, pestana: .ajustes, titulo: "Ajústalo a ti",
                       texto: "Cambia la duración de la pausa, el horario de noche y tus ideas para hacer en vez de entrar. Aquí también están los widgets y este tutorial.")
     ]

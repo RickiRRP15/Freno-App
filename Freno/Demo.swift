@@ -30,10 +30,13 @@ enum Demo {
         d.set(pantalla == "nuevo" ? "" : "instagram,tiktok,youtube", forKey: K.appsActivas)
         Store.shared.aplicar(pantalla == "nuevo" ? DatosGuardados(primerDia: Store.clave(Date())) : datos())
 
+        Habitos.shared.aplicar(pantalla == "nuevo" ? .inicial(hoy: Date()) : habitos())
+
         let router = Router.shared
         switch pantalla {
         case "progreso": router.pestana = .progreso
-        case "apps": router.pestana = .apps
+        case "apps": router.irAApps()
+        case "habitos": router.pestana = .habitos
         case "ajustes": router.pestana = .ajustes
         case "pausa", "elegir", "frenado", "limite": router.prepararPausa(.instagram)
         case "enfoque":
@@ -63,6 +66,26 @@ enum Demo {
             router.pestana = .progreso
         default: break
         }
+    }
+
+    private static func habitos() -> HistorialHabitos {
+        let hoy = Date()
+        let inicio = claveDia(HistorialHabitos.fecha(hoy, menos: 100))
+        var g = HistorialHabitos.inicial(hoy: hoy)
+        for i in g.habitos.indices {
+            g.habitos[i].creado = inicio
+            g.habitos[i].planes[0].desde = inicio
+            // En las capturas todos tocan todos los días, para que no dependan de la fecha.
+            if g.habitos[i].id == "ejercicio" { g.habitos[i].planes.append(.init(desde: claveDia(hoy), dias: Habito.todos, meta: 1)) }
+        }
+        for atras in 1...100 {
+            let fecha = HistorialHabitos.fecha(hoy, menos: atras)
+            if atras % 17 != 13 { g.anotar("leer", 10 + (atras * 5) % 9, fecha) }
+            if g.toca(g.habitos[1], fecha), atras % 23 != 12 { g.anotar("ejercicio", 1, fecha) }
+            if atras % 41 != 38 { g.anotar("creatina", 1, fecha) }
+        }
+        g.anotar("creatina", 1, hoy)
+        return g
     }
 
     private static func datos() -> DatosGuardados {

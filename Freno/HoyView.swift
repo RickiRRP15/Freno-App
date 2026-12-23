@@ -15,6 +15,7 @@ struct HoyView: View {
                     VStack(alignment: .leading, spacing: 18) {
                         encabezado
                         resumen.parteGuia(.resumen)
+                        HabitosHoyCard()
                         EnfoqueCard()
                         Group {
                             if activas.isEmpty { tarjetaConfigurar } else { appsDeHoy }
@@ -141,7 +142,13 @@ struct HoyView: View {
     private var appsDeHoy: some View {
         Tarjeta {
             VStack(alignment: .leading, spacing: 18) {
-                TituloSeccion(texto: "Tus apps")
+                HStack {
+                    TituloSeccion(texto: "Tus apps")
+                    Button("Ajustar") { router.irAApps() }
+                        .font(Tema.texto(.subheadline, .semibold))
+                        .foregroundStyle(Tema.acento)
+                        .frame(minHeight: 32)
+                }
                 ForEach(activas) { app in FilaAppHoy(app: app) }
             }
         }

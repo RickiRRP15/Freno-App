@@ -40,7 +40,7 @@ struct PausaView: View {
         }
         _plan = State(initialValue: plan)
         _minutos = State(initialValue: plan.sugerida)
-        _alternativa = State(initialValue: Ajustes.alternativas.randomElement() ?? "Respira")
+        _alternativa = State(initialValue: Habitos.shared.propuesta())
         let enEnfoque = store.enfoqueActivo && !solicitud.esPrueba
         _fase = State(initialValue: enEnfoque ? .enfoque : .respirando)
         #if DEBUG
@@ -212,7 +212,20 @@ struct PausaView: View {
             }
             .multilineTextAlignment(.center)
             lineaHoy
+            if let texto = textoHabitos {
+                Label(texto, systemImage: "checkmark.circle")
+                    .font(Tema.texto(.subheadline, .semibold))
+                    .foregroundStyle(Tema.aviso)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
+            }
         }
+    }
+
+    private var textoHabitos: String? {
+        let faltan = Habitos.shared.pendientesHoy
+        guard let primero = faltan.first else { return nil }
+        return faltan.count == 1 ? "Hoy te falta: \(primero.propuesta)" : "Hoy te faltan \(faltan.count) hábitos"
     }
 
     private var preguntaInicial: String {

@@ -15,9 +15,14 @@ struct AjustesView: View {
     @AppStorage(K.pedirMotivo) private var pedirMotivo = true
     @AppStorage(K.vibrar) private var vibrar = true
     @AppStorage(K.irAInicio) private var irAInicio = true
+    @AppStorage(K.habitosPrimero) private var habitosPrimero = false
+    @AppStorage(K.avisarHabitos) private var avisarHabitos = true
+    @AppStorage(K.horaAvisoHabitos) private var horaAvisoHabitos = 21 * 60
+    @AppStorage(K.appsActivas) private var appsActivasRaw = ""
     @AppStorage(K.alternativas) private var alternativas = Ajustes.alternativasPorDefecto
 
     @State private var confirmarBorrado = false
+    @State private var router = Router.shared
 
     var body: some View {
         NavigationStack {
@@ -32,6 +37,17 @@ struct AjustesView: View {
                 .listRowBackground(Tema.tarjeta)
 
                 Section {
+                    Button { router.mostrarApps = true } label: {
+                        HStack {
+                            Label("Apps frenadas", systemImage: "square.grid.2x2.fill")
+                            Spacer()
+                            Text("\(Ajustes.parse(appsActivasRaw).count)").foregroundStyle(Tema.texto2)
+                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .parteGuia(.apps)
                     NavigationLink {
                         GaleriaWidgets()
                     } label: {
@@ -41,6 +57,7 @@ struct AjustesView: View {
                 .listRowBackground(Tema.tarjeta)
 
                 pausa
+                habitos
                 noche
                 enVezDeEso
                 ayuda
@@ -50,6 +67,7 @@ struct AjustesView: View {
             .background(FondoFreno())
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle("Ajustes")
+            .navigationDestination(isPresented: $router.mostrarApps) { AppsView() }
             .onChange(of: avisarFin) { _, activado in
                 if activado { Task { await Notificaciones.pedirPermiso() } }
             }
@@ -79,6 +97,33 @@ struct AjustesView: View {
             Text("Con «Más larga cada vez», cada apertura del día suma 2 segundos, hasta 20.")
         }
         .listRowBackground(Tema.tarjeta)
+    }
+
+    private var habitos: some View {
+        Section {
+            Toggle("Primero mis hábitos", isOn: $habitosPrimero).tint(Tema.exito)
+            Toggle("Avisar si me falta alguno", isOn: $avisarHabitos.animation()).tint(Tema.exito)
+            if avisarHabitos {
+                DatePicker("A las", selection: horaAviso, displayedComponents: .hourAndMinute)
+            }
+        } header: {
+            Text("Hábitos")
+        } footer: {
+            Text("Con «Primero mis hábitos», mientras te falte alguno la pausa dura 15 segundos más y los pases son de 5 minutos o menos.")
+        }
+        .listRowBackground(Tema.tarjeta)
+        .onChange(of: avisarHabitos) { Recordatorios.programar() }
+        .onChange(of: horaAvisoHabitos) { Recordatorios.programar() }
+    }
+
+    private var horaAviso: Binding<Date> {
+        Binding(
+            get: { Calendar.current.date(bySettingHour: horaAvisoHabitos / 60, minute: horaAvisoHabitos % 60, second: 0, of: Date()) ?? Date() },
+            set: {
+                let c = Calendar.current.dateComponents([.hour, .minute], from: $0)
+                horaAvisoHabitos = (c.hour ?? 21) * 60 + (c.minute ?? 0)
+            }
+        )
     }
 
     private var noche: some View {
@@ -114,7 +159,7 @@ struct AjustesView: View {
         } header: {
             Text("En vez de eso")
         } footer: {
-            Text("Freno te propone una de estas cuando ibas a entrar por aburrimiento, y también después de cada freno. Escribe una por línea.")
+            Text("Cuando ya cumpliste tus hábitos del día, Freno te propone una de estas en vez de la app. Escribe una por línea.")
         }
         .listRowBackground(Tema.tarjeta)
     }

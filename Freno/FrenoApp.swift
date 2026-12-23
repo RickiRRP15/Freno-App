@@ -28,6 +28,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
         UNUserNotificationCenter.current().delegate = self
+        Recordatorios.registrarAcciones()
         return true
     }
 
@@ -38,6 +39,30 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
         completionHandler([.banner, .sound])
+    }
+
+    /// «Hecho» en el aviso marca el hábito sin abrir la app; tocar el aviso lleva a su pestaña.
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping () -> Void
+    ) {
+        let accion = response.actionIdentifier
+        let aviso = response.notification
+        let habito = aviso.request.content.userInfo["habito"] as? String
+        let esHabito = aviso.request.identifier.hasPrefix("habito")
+        let esBloque = aviso.request.identifier == "fin.bloque"
+        let fecha = aviso.date
+        Task { @MainActor in
+            if accion == Recordatorios.accionHecho, let habito {
+                Habitos.shared.completar(habito, fecha)
+            } else if esHabito {
+                Router.shared.pestana = .habitos
+            } else if esBloque {
+                Router.shared.pestana = .enfoque
+            }
+            completionHandler()
+        }
     }
 }
 
@@ -98,6 +123,7 @@ struct RootView: View {
             if fase == .background { store.publicar() }
             guard fase == .active else { return }
             store.refrescar()
+            Recordatorios.programar()
             if tutorialVisto != Ajustes.versionApp && router.pausa == nil && router.pasoRecorrido == nil {
                 router.mostrarTutorial = true
             }
@@ -134,7 +160,8 @@ struct RootView: View {
         case "hoy": router.pestana = .hoy
         case "enfoque": router.pestana = .enfoque
         case "progreso": router.pestana = .progreso
-        case "apps": router.pestana = .apps
+        case "habitos": router.pestana = .habitos
+        case "apps": router.irAApps()
         default:
             break
         }
@@ -147,9 +174,9 @@ private struct Pestanas: View {
     var body: some View {
         TabView(selection: $router.pestana) {
             Tab("Hoy", systemImage: "hand.raised.fill", value: Pestana.hoy) { HoyView() }
+            Tab("Hábitos", systemImage: "checkmark.circle.fill", value: Pestana.habitos) { HabitosView() }
             Tab("Enfoque", systemImage: "scope", value: Pestana.enfoque) { EnfoqueView() }
             Tab("Progreso", systemImage: "chart.bar.fill", value: Pestana.progreso) { ProgresoView() }
-            Tab("Apps", systemImage: "square.grid.2x2.fill", value: Pestana.apps) { AppsView() }
             Tab("Ajustes", systemImage: "gearshape.fill", value: Pestana.ajustes) { AjustesView() }
         }
         .tabBarMinimizeBehavior(.onScrollDown)

@@ -21,6 +21,23 @@ struct ResumenFreno: Codable, Hashable {
         var pasada: Bool { aperturas >= limite }
     }
 
+    struct Habito: Codable, Hashable, Identifiable {
+        var id: String
+        var nombre: String
+        var icono: String
+        var rgb: [Double]
+        var dias: [Int]
+        var meta: Int
+        var unidad: String
+        var cantidad: Int
+        var racha: Int
+        var ultimos: [HistorialHabitos.Estado]
+
+        var hecho: Bool { cantidad >= max(1, meta) }
+        var parte: Double { min(1, Double(cantidad) / Double(max(1, meta))) }
+        func toca(_ fecha: Date) -> Bool { dias.contains(Calendar(identifier: .gregorian).component(.weekday, from: fecha)) }
+    }
+
     var dia = ""
     var frenos = 0
     var aperturas = 0
@@ -35,6 +52,9 @@ struct ResumenFreno: Codable, Hashable {
     var bloque: BloqueEnfoque? = nil
     var tecnica: TecnicaEnfoque = .pomodoro
     var planPersonal = PlanEnfoque(enfoque: 45, descanso: 10, largo: 20)
+    var habitos: [Habito] = []
+
+    func habitosDe(_ fecha: Date) -> [Habito] { habitos.filter { $0.toca(fecha) } }
 
     func plan(_ t: TecnicaEnfoque) -> PlanEnfoque {
         t.plan(personalEnfoque: planPersonal.enfoque, personalDescanso: planPersonal.descanso)
@@ -51,6 +71,14 @@ struct ResumenFreno: Codable, Hashable {
         r.recuperados = 0
         r.bloques = 0
         r.minutosEnfoque = 0
+        r.habitos = habitos.map { h in
+            var h = h
+            // Si ayer tocaba y no se hizo, la racha ya se rompió.
+            if h.ultimos.last == .falta { h.racha = 0 }
+            h.cantidad = 0
+            h.ultimos = Array(h.ultimos.dropFirst()) + [h.toca(fecha) ? .falta : .noToca]
+            return h
+        }
         r.apps = apps.map { var a = $0; a.aperturas = 0; return a }
         if !semana.isEmpty {
             r.semana = Array(semana.dropFirst()) + [Dia(letra: formatoFecha(fecha, "EEEEE").uppercased(), frenos: 0, aperturas: 0)]
@@ -99,6 +127,14 @@ struct ResumenFreno: Codable, Hashable {
             App(id: "instagram", nombre: "Instagram", simbolo: "camera.fill", rgb: [0.93, 0.25, 0.50], dibujoNegro: false, aperturas: 7, limite: 10),
             App(id: "tiktok", nombre: "TikTok", simbolo: "music.note", rgb: [0.16, 0.92, 0.90], dibujoNegro: true, aperturas: 3, limite: 6),
             App(id: "youtube", nombre: "YouTube", simbolo: "play.fill", rgb: [1.00, 0.22, 0.20], dibujoNegro: false, aperturas: 2, limite: 8)
+        ],
+        habitos: [
+            Habito(id: "leer", nombre: "Leer", icono: "book.fill", rgb: coloresHabito[0], dias: [1, 2, 3, 4, 5, 6, 7], meta: 10, unidad: "páginas",
+                   cantidad: 10, racha: 6, ultimos: [.hecho, .hecho, .falta, .hecho, .hecho, .hecho, .falta, .falta, .hecho, .hecho, .hecho, .hecho, .hecho, .hecho]),
+            Habito(id: "ejercicio", nombre: "Gimnasio o ejercicio", icono: "dumbbell.fill", rgb: coloresHabito[1], dias: [1, 2, 3, 4, 5, 6, 7], meta: 1, unidad: "",
+                   cantidad: 0, racha: 4, ultimos: [.hecho, .noToca, .noToca, .hecho, .falta, .hecho, .hecho, .hecho, .noToca, .noToca, .hecho, .hecho, .hecho, .falta]),
+            Habito(id: "creatina", nombre: "Tomar creatina", icono: "waterbottle.fill", rgb: coloresHabito[2], dias: [1, 2, 3, 4, 5, 6, 7], meta: 1, unidad: "",
+                   cantidad: 1, racha: 14, ultimos: Array(repeating: .hecho, count: 14))
         ]
     )
 }

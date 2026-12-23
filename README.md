@@ -11,8 +11,9 @@ Hecha para el iPhone 15 Pro. Necesita **iOS 26 o más nuevo**. Todo se guarda en
 - **Límite de aperturas por app.** Al pasarlo, la pausa dura 45 s y los pases son de 5 min o menos.
 - **Modo noche**, con pausas más largas y pases más cortos.
 - **Enfoque por bloques.** Pomodoro 25/5, Profundo 50/10, Ultradiano 90/20 o a tu medida, con descanso largo cada cuatro bloques y registro de distracciones. Las apps frenadas no abren durante el bloque.
+- **Hábitos.** Leer, ejercicio de lunes a viernes, creatina y los que crees tú. Cada uno con su racha, sus rayitas por día y un mapa de 16 semanas. Los pendientes salen en la pausa: en vez de Instagram, te propone lo que te falta. Avisa a las 9 p. m. si falta alguno.
 - **Respiración 4-7-8**, sola o antes de cada sesión.
-- **Widgets** de enfoque, frenos, límites y racha para la pantalla de inicio y la bloqueada, y un botón para el Centro de Control. Se puede empezar un bloque desde el widget.
+- **Widgets** de hábitos, enfoque, frenos, límites y racha para la pantalla de inicio y la bloqueada, y un botón para el Centro de Control. Desde el widget marcas un hábito o empiezas un bloque sin abrir la app.
 - **Tiempo real (opcional).** Con una segunda automatización, Freno mide cuánto duraste de verdad y te insiste si te pasas.
 - **Progreso.** Frenos, aperturas, tu hora más débil, calendario de racha y para qué entrabas.
 - **Tutorial guiado** la primera vez y después de cada actualización. Se repite desde Ajustes.
@@ -40,7 +41,14 @@ Hecha para el iPhone 15 Pro. Necesita **iOS 26 o más nuevo**. Todo se guarda en
 
 ### 3. Conectar tus apps
 
-Abre Freno, haz el tutorial y entra en la pestaña **Apps**. Los pasos de Atajos salen con los nombres en el idioma de tu iPhone.
+Abre Freno y haz el tutorial. Después, una vez por cada app (nombres con el iPhone en inglés):
+
+1. **Shortcuts → Automation → New Automation** (o **+**), busca **App**.
+2. **Choose** → Instagram → ✓. Deja marcado **Is Opened**.
+3. **Run Immediately** → **Next**.
+4. Escribe **Freno** en el buscador y toca **Frenar Instagram**. Ya está.
+
+Hay atajo listo para Instagram, TikTok, YouTube, Facebook, X, Threads, Snapchat y Reddit. Para las demás, los pasos están en **Ajustes → Apps frenadas**, en el idioma de tu iPhone.
 
 ## Mantenerla
 

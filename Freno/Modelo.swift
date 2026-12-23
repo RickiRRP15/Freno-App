@@ -54,6 +54,14 @@ enum AppObjetivo: String, AppEnum, CaseIterable, Identifiable, Codable {
         }
     }
 
+    /// Tiene su propio atajo listo («Frenar Instagram»). Los demás usan la acción «Frenar app».
+    var tieneAtajo: Bool {
+        switch self {
+        case .instagram, .tiktok, .youtube, .facebook, .x, .threads, .snapchat, .reddit: return true
+        default: return false
+        }
+    }
+
     /// Nombre dentro de una frase: «abrir Instagram», «abrir esta app».
     var enFrase: String { self == .otra ? "esta app" : nombre }
 
@@ -184,6 +192,9 @@ enum K {
     static let personalEnfoque = "personalEnfoque"
     static let personalDescanso = "personalDescanso"
     static let respirarAntes = "respirarAntes"
+    static let habitosPrimero = "habitosPrimero"
+    static let avisarHabitos = "avisarHabitos"
+    static let horaAvisoHabitos = "horaAvisoHabitos"
 
     static func limite(_ app: AppObjetivo) -> String { "limite.\(app.rawValue)" }
 }
@@ -216,7 +227,10 @@ enum Ajustes {
             K.tecnica: TecnicaEnfoque.pomodoro.rawValue,
             K.personalEnfoque: 45,
             K.personalDescanso: 10,
-            K.respirarAntes: false
+            K.respirarAntes: false,
+            K.habitosPrimero: false,
+            K.avisarHabitos: true,
+            K.horaAvisoHabitos: 21 * 60
         ]
         for app in AppObjetivo.allCases {
             valores[K.limite(app)] = limitePorDefecto
@@ -240,6 +254,10 @@ enum Ajustes {
     static var vibrar: Bool { d.bool(forKey: K.vibrar) }
     static var irAInicio: Bool { d.bool(forKey: K.irAInicio) }
     static var respirarAntes: Bool { d.bool(forKey: K.respirarAntes) }
+
+    static var habitosPrimero: Bool { d.bool(forKey: K.habitosPrimero) }
+    static var avisarHabitos: Bool { d.bool(forKey: K.avisarHabitos) }
+    static var horaAvisoHabitos: Int { min(1439, max(0, d.integer(forKey: K.horaAvisoHabitos))) }
 
     static var tecnica: TecnicaEnfoque { TecnicaEnfoque(rawValue: d.string(forKey: K.tecnica) ?? "") ?? .pomodoro }
 
@@ -317,14 +335,15 @@ struct PlanPausa: Equatable {
     /// La opción marcada de entrada: la segunda más corta.
     var sugerida: Int { opciones.count > 1 ? opciones[1] : opciones[0] }
 
-    static func calcular(aperturas: Int, limite: Int, noche: Bool) -> PlanPausa {
+    /// `frenoExtra`: quedan hábitos por hacer y está activado «Primero mis hábitos».
+    static func calcular(aperturas: Int, limite: Int, noche: Bool, frenoExtra: Bool = false) -> PlanPausa {
         let modo: Modo = aperturas >= limite ? .limite : (noche ? .noche : .normal)
         // Cada apertura del día suma 2 s, hasta 20 s más.
         let extra = Ajustes.pausaProgresiva ? min(20, aperturas * 2) : 0
         let base = Ajustes.esperaNormal + extra
 
-        let espera: Int
-        let tope: Int
+        var espera: Int
+        var tope: Int
         switch modo {
         case .normal:
             espera = base
@@ -336,7 +355,11 @@ struct PlanPausa: Equatable {
             espera = max(base, Ajustes.esperaLimite, noche ? Ajustes.esperaNoche : 0)
             tope = min(5, Ajustes.maxSesion, noche ? Ajustes.maxSesionNoche : 5)
         }
-        let menu = modo == .normal ? [2, 5, 10, 15, 30, 45, 60] : [1, 2, 3, 5, 10, 15]
+        if frenoExtra {
+            espera += 15
+            tope = min(tope, 5)
+        }
+        let menu = modo == .normal && !frenoExtra ? [2, 5, 10, 15, 30, 45, 60] : [1, 2, 3, 5, 10, 15]
         var opciones = menu.filter { $0 <= tope }
         if opciones.isEmpty { opciones = [1] }
         // Cuatro botones caben bien en la pantalla: los dos más cortos y los dos más largos.

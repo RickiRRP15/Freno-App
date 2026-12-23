@@ -25,13 +25,20 @@ struct FrenarAppIntent: AppIntent {
     }
 
     func perform() async throws -> some IntentResult {
-        let objetivo = app
+        await detener(app)
+        return .result()
+    }
+}
+
+extension AppIntent {
+    /// Deja pasar la app si tiene un pase vigente; si no, trae Freno al frente con la pausa.
+    func detener(_ objetivo: AppObjetivo) async {
         let dejarPasar = await MainActor.run {
             let pasa = Store.shared.debePasarSinPausa(objetivo)
             if pasa { Store.shared.entrar(objetivo) }
             return pasa
         }
-        if dejarPasar { return .result() }
+        if dejarPasar { return }
 
         // La pausa se prepara antes de venir al frente: así Freno abre ya en ella, sin parpadeo.
         await MainActor.run { Router.shared.prepararPausa(objetivo) }
@@ -46,11 +53,95 @@ struct FrenarAppIntent: AppIntent {
                 let atras = await MainActor.run { UIApplication.shared.applicationState == .background }
                 if atras {
                     await MainActor.run { Router.shared.descartarPausa() }
-                    return .result()
+                    return
                 }
             }
         }
         await MainActor.run { Router.shared.confirmarPausa(objetivo) }
+    }
+}
+
+// MARK: - Un atajo ya hecho para cada app
+
+// iOS los muestra listos al crear la automatización, sin buscar la acción ni elegir la app.
+// Cada uno necesita su propio tipo, porque el sistema lee los títulos al compilar.
+
+struct FrenarInstagramIntent: AppIntent {
+    static let title: LocalizedStringResource = "Frenar Instagram"
+    static let supportedModes: IntentModes = [.background, .foreground(.dynamic)]
+    init() {}
+    func perform() async throws -> some IntentResult {
+        await detener(.instagram)
+        return .result()
+    }
+}
+
+struct FrenarTikTokIntent: AppIntent {
+    static let title: LocalizedStringResource = "Frenar TikTok"
+    static let supportedModes: IntentModes = [.background, .foreground(.dynamic)]
+    init() {}
+    func perform() async throws -> some IntentResult {
+        await detener(.tiktok)
+        return .result()
+    }
+}
+
+struct FrenarYouTubeIntent: AppIntent {
+    static let title: LocalizedStringResource = "Frenar YouTube"
+    static let supportedModes: IntentModes = [.background, .foreground(.dynamic)]
+    init() {}
+    func perform() async throws -> some IntentResult {
+        await detener(.youtube)
+        return .result()
+    }
+}
+
+struct FrenarFacebookIntent: AppIntent {
+    static let title: LocalizedStringResource = "Frenar Facebook"
+    static let supportedModes: IntentModes = [.background, .foreground(.dynamic)]
+    init() {}
+    func perform() async throws -> some IntentResult {
+        await detener(.facebook)
+        return .result()
+    }
+}
+
+struct FrenarXIntent: AppIntent {
+    static let title: LocalizedStringResource = "Frenar X"
+    static let supportedModes: IntentModes = [.background, .foreground(.dynamic)]
+    init() {}
+    func perform() async throws -> some IntentResult {
+        await detener(.x)
+        return .result()
+    }
+}
+
+struct FrenarThreadsIntent: AppIntent {
+    static let title: LocalizedStringResource = "Frenar Threads"
+    static let supportedModes: IntentModes = [.background, .foreground(.dynamic)]
+    init() {}
+    func perform() async throws -> some IntentResult {
+        await detener(.threads)
+        return .result()
+    }
+}
+
+struct FrenarSnapchatIntent: AppIntent {
+    static let title: LocalizedStringResource = "Frenar Snapchat"
+    static let supportedModes: IntentModes = [.background, .foreground(.dynamic)]
+    init() {}
+    func perform() async throws -> some IntentResult {
+        await detener(.snapchat)
+        return .result()
+    }
+}
+
+struct FrenarRedditIntent: AppIntent {
+    static let title: LocalizedStringResource = "Frenar Reddit"
+    static let supportedModes: IntentModes = [.background, .foreground(.dynamic)]
+    init() {}
+    func perform() async throws -> some IntentResult {
+        await detener(.reddit)
         return .result()
     }
 }
@@ -76,17 +167,107 @@ struct SalirDeAppIntent: AppIntent {
     }
 }
 
-/// Pone las acciones de Freno en Spotlight, Siri y el botón de Acción sin configurar nada.
+// MARK: - Hábitos en Atajos
+
+struct HabitoEntidad: AppEntity {
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Hábito"
+    static let defaultQuery = HabitoConsulta()
+
+    let id: String
+    let nombre: String
+
+    var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(nombre)") }
+}
+
+struct HabitoConsulta: EntityQuery {
+    func entities(for identifiers: [String]) async throws -> [HabitoEntidad] {
+        await todas().filter { identifiers.contains($0.id) }
+    }
+
+    func suggestedEntities() async throws -> [HabitoEntidad] { await todas() }
+
+    private func todas() async -> [HabitoEntidad] {
+        await MainActor.run { Habitos.shared.datos.habitos.map { HabitoEntidad(id: $0.id, nombre: $0.nombre) } }
+    }
+}
+
+/// Para Atajos: por ejemplo, marcar «Gimnasio» solo al llegar al gimnasio.
+struct CompletarHabitoIntent: AppIntent {
+    static let title: LocalizedStringResource = "Completar hábito"
+    static let description = IntentDescription("Marca un hábito como hecho hoy. Úsalo en una automatización, por ejemplo al llegar al gimnasio.")
+
+    @Parameter(title: "Hábito")
+    var habito: HabitoEntidad
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Completar \(\.$habito)")
+    }
+
+    init() {}
+
+    func perform() async throws -> some IntentResult {
+        let id = habito.id
+        await MainActor.run { Habitos.shared.completar(id) }
+        return .result()
+    }
+}
+
+/// Lo que aparece solo en Atajos, Spotlight, Siri y el botón de Acción. iOS admite 10 como máximo.
 struct AtajosDeFreno: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
             intent: IniciarEnfoqueIntent(),
-            phrases: [
-                "Iniciar enfoque con \(.applicationName)",
-                "Modo enfoque con \(.applicationName)"
-            ],
+            phrases: ["Iniciar enfoque con \(.applicationName)", "Modo enfoque con \(.applicationName)"],
             shortTitle: "Iniciar enfoque",
             systemImageName: "scope"
+        )
+        AppShortcut(
+            intent: FrenarInstagramIntent(),
+            phrases: ["Frenar Instagram con \(.applicationName)"],
+            shortTitle: "Frenar Instagram",
+            systemImageName: "camera.fill"
+        )
+        AppShortcut(
+            intent: FrenarTikTokIntent(),
+            phrases: ["Frenar TikTok con \(.applicationName)"],
+            shortTitle: "Frenar TikTok",
+            systemImageName: "music.note"
+        )
+        AppShortcut(
+            intent: FrenarYouTubeIntent(),
+            phrases: ["Frenar YouTube con \(.applicationName)"],
+            shortTitle: "Frenar YouTube",
+            systemImageName: "play.fill"
+        )
+        AppShortcut(
+            intent: FrenarFacebookIntent(),
+            phrases: ["Frenar Facebook con \(.applicationName)"],
+            shortTitle: "Frenar Facebook",
+            systemImageName: "person.2.fill"
+        )
+        AppShortcut(
+            intent: FrenarXIntent(),
+            phrases: ["Frenar X con \(.applicationName)"],
+            shortTitle: "Frenar X",
+            systemImageName: "xmark"
+        )
+        AppShortcut(
+            intent: FrenarThreadsIntent(),
+            phrases: ["Frenar Threads con \(.applicationName)"],
+            shortTitle: "Frenar Threads",
+            systemImageName: "at"
+        )
+        AppShortcut(
+            intent: FrenarSnapchatIntent(),
+            phrases: ["Frenar Snapchat con \(.applicationName)"],
+            shortTitle: "Frenar Snapchat",
+            systemImageName: "bolt.fill"
+        )
+        AppShortcut(
+            intent: FrenarRedditIntent(),
+            phrases: ["Frenar Reddit con \(.applicationName)"],
+            shortTitle: "Frenar Reddit",
+            systemImageName: "bubble.left.and.bubble.right.fill"
         )
     }
 }

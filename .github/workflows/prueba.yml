@@ -32,11 +32,15 @@ jobs:
 
       - name: Usar la app y tomar capturas
         run: |
-          export PRUEBAS="-only-testing:FrenoPruebas/RecorridoCompleto/testFrenarDesdeOtraApp -only-testing:FrenoPruebas/RecorridoCompleto/testGaleriaDeWidgets -only-testing:FrenoPruebas/RecorridoCompleto/testHabitos"
+          export PRUEBAS="-only-testing:FrenoPruebas/RecorridoCompleto/testFrenarDesdeOtraApp"
+          mkdir -p capturas/muestras
+          ( ANT=""; while true; do P=$(pgrep -x Freno | tail -1); if [ -n "$P" ] && [ "$P" != "$ANT" ]; then ANT=$P; for k in 1 2 3 4 5 6 7 8; do T=$(date +%H%M%S); sample $P 2 10 -file capturas/muestras/$P-$k-$T.txt > /dev/null 2>&1 || break; done; fi; sleep 0.2; done ) &
+          M=$!
           E=0; bash herramientas/capturas.sh || E=$?
+          kill $M || true
           U=$(xcrun simctl list devices | grep Freno15Pro | grep -oE '[0-9A-F-]{36}' | head -1)
-          xcrun simctl spawn "$U" log show --last 12m --info --predicate '(process == "SpringBoard" OR process CONTAINS[c] "shortcut" OR process CONTAINS "siriactionsd" OR process CONTAINS "BackgroundShortcutRunner" OR process CONTAINS "liveactivitiesd") AND (eventMessage CONTAINS[c] "aperture" OR eventMessage CONTAINS[c] "freno" OR eventMessage CONTAINS[c] "activity")' --style compact > capturas/sistema.log 2>&1
-          wc capturas/sistema.log || true; gzip -9 capturas/sistema.log; ls -la capturas/sistema.log.gz
+          xcrun simctl spawn "$U" log show --last 8m --info --predicate 'subsystem == "freno.marcas" OR (process == "Freno" AND (subsystem CONTAINS "appintents" OR subsystem CONTAINS "SwiftUI" OR subsystem CONTAINS "UIKit" OR subsystem CONTAINS "activity" OR subsystem CONTAINS "widget" OR subsystem CONTAINS "chrono")) OR (process CONTAINS "BackgroundShortcutRunner" AND eventMessage CONTAINS "Running") OR (process == "SpringBoard" AND eventMessage CONTAINS "rickyricardo.freno" AND eventMessage CONTAINS "process visibility")' --style compact > capturas/sistema.log 2>&1
+          wc capturas/sistema.log || true; gzip -9 capturas/sistema.log; ls capturas/muestras | head -40; sysctl -n hw.ncpu; uptime
           exit $E
 
       - name: Subir capturas a la rama «capturas»

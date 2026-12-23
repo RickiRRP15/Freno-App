@@ -239,7 +239,7 @@ final class RecorridoCompleto: XCTestCase {
         foto("d1-frio-0", espera: 0.6)
         foto("d1-frio-1", espera: 0.8)
         XCTAssertTrue(app.buttons["Mejor no"].waitForExistence(timeout: 12), "En frío no salió la pausa")
-        XCTAssertFalse(atajos.buttons["Library"].firstMatch.isHittable, "La pausa se quedó en segundo plano")
+        XCTAssertTrue(app.buttons["Mejor no"].isHittable, "La pausa se quedó en segundo plano")
         foto("d2-frio-pausa")
 
         // 2. Se elige entrar: queda un pase de 5 minutos.

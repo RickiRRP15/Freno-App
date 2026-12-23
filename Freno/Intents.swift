@@ -1,6 +1,9 @@
 import AppIntents
 import Foundation
 import UIKit
+import os
+
+let marcas = Logger(subsystem: "freno.marcas", category: "t")
 
 /// Acción de Atajos para la automatización «Cuando se abre Instagram».
 /// Corre en segundo plano: si tienes un pase vigente deja pasar la app;
@@ -38,6 +41,7 @@ private actor PeticionFrente {
 extension AppIntent {
     /// Deja pasar la app si tiene un pase vigente; si no, trae Freno al frente con la pausa.
     func detener(_ objetivo: AppObjetivo) async {
+        marcas.notice("M detener empieza")
         let dejarPasar = await MainActor.run {
             let pasa = Store.shared.debePasarSinPausa(objetivo)
             if pasa { Store.shared.entrar(objetivo) }
@@ -45,6 +49,7 @@ extension AppIntent {
         }
         if dejarPasar { return }
 
+        marcas.notice("M sin pase")
         // La pausa se prepara antes de venir al frente: así Freno abre ya en ella, sin parpadeo.
         await MainActor.run { Router.shared.prepararPausa(objetivo) }
 
@@ -57,6 +62,7 @@ extension AppIntent {
             }
         }
         await MainActor.run { Router.shared.confirmarPausa(objetivo) }
+        marcas.notice("M detener termina")
     }
 
     /// Trae Freno al frente y vuelve en cuanto está en pantalla.
@@ -66,9 +72,12 @@ extension AppIntent {
         let peticion = PeticionFrente()
         Task {
             do {
+                marcas.notice("M pido frente")
                 try await continueInForeground(alwaysConfirm: false)
+                marcas.notice("M continue volvio bien")
                 await peticion.terminar(true)
             } catch {
+                marcas.notice("M continue fallo \(String(describing: error), privacy: .public)")
                 await peticion.terminar(false)
             }
         }
@@ -78,6 +87,7 @@ extension AppIntent {
             if resultado == true { return true }
             let estado = await MainActor.run { UIApplication.shared.applicationState }
             activa = estado == .active ? activa + 1 : 0
+            marcas.notice("M vuelta estado=\(estado.rawValue) activa=\(activa)")
             // Medio segundo seguido en pantalla: ya llegó, aunque iOS no lo haya confirmado.
             if activa >= 5 { return true }
             if resultado == false {

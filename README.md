@@ -22,22 +22,17 @@ Hecha para el iPhone 15 Pro. Necesita **iOS 26 o más nuevo**. Todo se guarda en
 
 ## Instalarla
 
-### 1. AltStore (una sola vez, desde la PC con Windows)
+### 1. Instalar Freno desde la PC con Windows
 
-1. Instala **iTunes** desde la Microsoft Store.
-2. Baja **AltServer para Windows** en [altstore.io](https://altstore.io), descomprímelo y ejecuta `Setup.exe`.
-3. Busca AltServer en Windows y ábrelo con «Ejecutar como administrador». Si pide acceso a la red privada, acéptalo.
-4. Conecta el iPhone por cable, desbloquéalo y toca **Trust / Confiar**.
-5. En iTunes, inicia sesión con tu Apple ID y activa la sincronización por Wi-Fi con tu iPhone.
-6. Clic en el ícono de AltServer, junto al reloj → **Install AltStore** → tu iPhone → tu Apple ID.
-7. En el iPhone: **Settings → General → VPN & Device Management** (Ajustes → General → VPN y gestión de dispositivos) → tu Apple ID → **Trust**.
-8. En el iPhone: **Settings → Privacy & Security → Developer Mode** (Privacidad y seguridad → Modo de desarrollador) → actívalo.
+1. Instala **iTunes** desde la Microsoft Store. Con el iPhone conectado y desbloqueado, toca **Trust / Confiar** y comprueba que iTunes lo muestre. Si no sale, reinicia la PC. La app Apple Music de Windows impide que iTunes vea el iPhone.
+2. Baja **iloader** de [iloader.app](https://iloader.app) o de [su GitHub](https://github.com/nab138/iloader/releases/latest). Es de código abierto. No lo bajes de otro sitio.
+3. Baja **Freno.ipa** de [la última versión](../../releases/latest).
+4. Abre iloader, inicia sesión con tu Apple ID, elige tu iPhone, toca **Importar IPA** y elige `Freno.ipa`.
 
-### 2. Freno
+### 2. Permitirla en el iPhone
 
-1. En el iPhone, abre [la última versión](../../releases/latest) y baja **Freno.ipa**.
-2. Abre **AltStore → My Apps → +** y elige **Freno.ipa**. La PC debe tener AltServer abierto y estar en el mismo Wi-Fi.
-3. Si AltStore pregunta por las extensiones de la app, **consérvalas** (Keep App Extensions): de ahí salen los widgets y la isla dinámica.
+1. **Settings → General → VPN & Device Management** (VPN y gestión de dispositivos) → tu Apple ID → **Trust**.
+2. **Settings → Privacy & Security → Developer Mode** (Modo de desarrollador) → actívalo y deja que se reinicie.
 
 ### 3. Conectar tus apps
 
@@ -52,8 +47,8 @@ Hay atajo listo para Instagram, TikTok, YouTube, Facebook, X, Threads, Snapchat 
 
 ## Mantenerla
 
-- Con un Apple ID gratis, la app vence cada **7 días**. AltStore la renueva sola si la PC tiene AltServer abierto en el mismo Wi-Fi. También puedes tocar **Refresh All**.
-- Caben 3 apps instaladas así a la vez, y AltStore cuenta como una.
+- Con un Apple ID gratis, la app vence cada **7 días**. Para renovarla, conecta el iPhone y repite **Importar IPA**. Tus datos se conservan.
+- Caben 3 apps instaladas así a la vez.
 - Para actualizar, instala el nuevo `Freno.ipa` encima. Tus datos se conservan.
 
 ## El código

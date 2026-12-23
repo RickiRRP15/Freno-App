@@ -64,7 +64,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          NOTAS="Versión $(sed -n 's/.*MARKETING_VERSION: "\(.*\)"/\1/p' project.yml), compilación ${{ github.run_number }}. Descarga Freno.ipa e instálalo con AltStore."
+          NOTAS="Versión $(sed -n 's/.*MARKETING_VERSION: "\(.*\)"/\1/p' project.yml), compilación ${{ github.run_number }}. Descarga Freno.ipa e instálalo con la guía del README."
           gh release create ultima-version --target "$GITHUB_SHA" --title "Freno, última versión" --notes "$NOTAS" 2>/dev/null \
             || gh release edit ultima-version --target "$GITHUB_SHA" --notes "$NOTAS"
           gh release upload ultima-version Freno.ipa --clobber

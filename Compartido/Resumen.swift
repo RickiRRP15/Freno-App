@@ -90,11 +90,33 @@ struct ResumenFreno: Codable, Hashable {
 
     private static let clave = "freno.resumen"
 
-    /// AltStore le pone apellido al grupo al firmar la app y deja el nombre final en Info.plist.
+    /// Al firmar la app, AltStore y Sideloadly pueden cambiarle el nombre al grupo.
+    /// AltStore deja el nombre final en Info.plist; el permiso de instalación lo trae siempre.
     private static let grupo: String = {
-        let puestos = Bundle.main.object(forInfoDictionaryKey: "ALTAppGroups") as? [String] ?? []
-        return puestos.first { $0.contains("freno") } ?? "group.com.rickyricardo.freno"
+        let original = "group.com.rickyricardo.freno"
+        let deAltStore = Bundle.main.object(forInfoDictionaryKey: "ALTAppGroups") as? [String] ?? []
+        let candidatos = (deAltStore + gruposDelPermiso()).filter { $0.lowercased().contains("freno") } + [original]
+        return candidatos.first {
+            FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0) != nil
+        } ?? original
     }()
+
+    /// Lee los grupos de `embedded.mobileprovision`, que es una lista de propiedades dentro de una firma.
+    private static func gruposDelPermiso() -> [String] {
+        guard let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
+              let datos = try? Data(contentsOf: url) else { return [] }
+        return grupos(enPermiso: datos)
+    }
+
+    static func grupos(enPermiso datos: Data) -> [String] {
+        guard let inicio = datos.range(of: Data("<?xml".utf8)),
+              let fin = datos.range(of: Data("</plist>".utf8), in: inicio.lowerBound..<datos.endIndex),
+              let lista = try? PropertyListSerialization.propertyList(
+                from: datos.subdata(in: inicio.lowerBound..<fin.upperBound), format: nil) as? [String: Any],
+              let permisos = lista["Entitlements"] as? [String: Any]
+        else { return [] }
+        return permisos["com.apple.security.application-groups"] as? [String] ?? []
+    }
 
     private static var cajon: UserDefaults? {
         guard FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: grupo) != nil else { return nil }
